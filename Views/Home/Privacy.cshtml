@@ -1,0 +1,20 @@
+﻿@{
+    ViewData["Title"] = "About Air Quality Intelligence";
+}
+
+<main class="about-page">
+    <div class="container-xl">
+        <section class="about-hero">
+            <div class="about-hero-copy"><span class="pill-label">Built for clearer environmental decisions</span><h1>Understand the air.<br /><span>Choose your next move.</span></h1><p>Air Quality Intelligence brings real monitoring data, personal safety preferences, and pollution-aware planning together in one calm, useful workspace.</p><div class="hero-actions"><a class="primary-action" asp-controller="Auth" asp-action="Register">Start monitoring <span>→</span></a><a class="secondary-action" asp-controller="Home" asp-action="Index">Explore the platform</a></div></div>
+            <div class="about-orbit-card"><div class="about-orbit"><span class="about-orbit-core">AQ</span><i></i><i></i></div><strong>Real data.<br /><span>Practical insight.</span></strong><small>Powered by OpenAQ measurements</small></div>
+        </section>
+
+        <section class="about-section about-story"><div><p class="eyebrow">Why this platform exists</p><h2>Air quality should be easier to understand.</h2></div><p>Pollution data is valuable only when it helps people make better choices. This platform turns station measurements into a simple personal view: what is being measured, where it came from, and how it can inform your daily plans.</p></section>
+
+        <section class="about-card-grid"><article class="about-feature-card"><span class="about-card-number">01</span><span class="about-card-icon">⌁</span><h3>Live measurements</h3><p>Retrieve current pollutant readings from nearby OpenAQ monitoring stations when a location and API connection are available.</p><span class="about-card-tag">Provider-backed</span></article><article class="about-feature-card"><span class="about-card-number">02</span><span class="about-card-icon">♧</span><h3>Personal protection</h3><p>Save your location, safety threshold, and health sensitivity so the experience can be tailored to the way you live.</p><span class="about-card-tag">Personalized</span></article><article class="about-feature-card"><span class="about-card-number">03</span><span class="about-card-icon">↗</span><h3>Healthier journeys</h3><p>Prepare for pollution-aware route comparisons when a routing provider supplies real geometry and exposure results.</p><span class="about-card-tag">Transparent by design</span></article></section>
+
+        <section class="about-data-panel"><div><p class="eyebrow">Our data promise</p><h2>No invented readings. No hidden assumptions.</h2><p>Air Quality Intelligence does not manufacture AQI, forecasts, stations, alerts, or route results. If a provider has not returned a value, the interface labels it as unavailable so you can trust what you see.</p></div><div class="about-data-list"><div><span>✓</span><strong>Source shown</strong><small>Know which provider supplied a reading.</small></div><div><span>✓</span><strong>Timestamp shown</strong><small>Understand when a measurement was recorded.</small></div><div><span>✓</span><strong>Empty states are honest</strong><small>Unavailable data is never presented as live.</small></div></div></section>
+
+        <section class="about-cta"><div><p class="eyebrow">Ready when you are</p><h2>Make your environmental picture personal.</h2><p>Create an account, save your location, and connect your OpenAQ key to begin.</p></div><a class="primary-action" asp-controller="Auth" asp-action="Register">Create your account <span>→</span></a></section>
+    </div>
+</main>

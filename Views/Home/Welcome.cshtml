@@ -1,0 +1,36 @@
+@model AirQualityPredictionSystem.ViewModels.WelcomeViewModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<section class="welcome-page">
+    <div class="container-xl">
+        <div class="welcome-grid">
+            <div class="welcome-copy"><span class="pill-label">AI-powered air quality intelligence</span><h1>Breathe better.<span>Move smarter.</span></h1><p>Welcome back, @Model.DisplayName. Get a clearer picture of the air ahead with intelligent forecasts, personalized insights, and smarter routes tailored to your journey.</p><div class="hero-actions"><a class="primary-action" asp-controller="Dashboard" asp-action="Index">Explore dashboard <span>→</span></a><a class="secondary-action" asp-controller="Route" asp-action="Index">Find a safer route</a></div><div class="welcome-feature-row"><div><strong>⌁</strong><span>Live AQI<small>Real-time data</small></span></div><div><strong>✦</strong><span>AI Forecast<small>Next 24 hours</small></span></div><div><strong>↗</strong><span>Smart Routes<small>Cleaner paths</small></span></div><div><strong>♧</strong><span>Alerts<small>Stay informed</small></span></div></div></div>
+            <div class="welcome-card">
+                <div class="welcome-card-heading"><span>⌖ @Model.LocationName</span><small>@(Model.CurrentAirQuality?.DataSource ?? "OpenAQ v3")</small></div>
+                @if (Model.CanRefresh)
+                {
+                    <form asp-controller="Dashboard" asp-action="RefreshCurrentAirQuality" method="post" class="welcome-refresh-form"><button type="submit" class="welcome-refresh-button">↻ Refresh live data</button></form>
+                }
+                <div class="welcome-aqi"><small>Current AQI</small><strong>@(Model.CurrentAirQuality?.AQIValue?.ToString() ?? "—")</strong><span>@Model.AqiStatus</span></div>
+                @if (!string.IsNullOrWhiteSpace(Model.ProviderMessage))
+                {
+                    <div class="welcome-provider-message">@Model.ProviderMessage</div>
+                }
+                @if (!Model.HasSavedLocation)
+                {
+                    <a class="welcome-setup-card" asp-controller="Dashboard" asp-action="Index"><span class="welcome-setup-icon">⌖</span><span><strong>Connect your location</strong><small>Open Dashboard to save coordinates and load nearby OpenAQ readings.</small></span><b>→</b></a>
+                }
+                <div class="welcome-chart-placeholder welcome-no-forecast"><div class="chart-line"></div><strong>Forecast unavailable</strong><span>OpenAQ provides current measurements. Prediction data will appear after the forecasting service is connected.</span></div>
+                <div class="welcome-pollutants"><span>PM2.5 <strong>@(Model.CurrentAirQuality?.PM25?.ToString("0.##") ?? "—")</strong></span><span>PM10 <strong>@(Model.CurrentAirQuality?.PM10?.ToString("0.##") ?? "—")</strong></span><span>NO₂ <strong>@(Model.CurrentAirQuality?.NO2?.ToString("0.##") ?? "—")</strong></span></div>
+                <div class="welcome-pollutants welcome-pollutants-secondary"><span>SO₂ <strong>@(Model.CurrentAirQuality?.SO2?.ToString("0.##") ?? "—")</strong></span><span>CO <strong>@(Model.CurrentAirQuality?.CO?.ToString("0.##") ?? "—")</strong></span><span>O₃ <strong>@(Model.CurrentAirQuality?.O3?.ToString("0.##") ?? "—")</strong></span></div>
+                @if (!string.IsNullOrWhiteSpace(Model.LatestMeasurement))
+                {
+                    <small class="welcome-recorded-at">Recorded @Model.LatestMeasurement</small>
+                }
+            </div>
+        </div>
+        <div class="welcome-banner"><strong>⌁</strong><div><b>Together for a cleaner @Model.LocationName</b><small>Real data. Healthier people. Smarter journeys.</small></div><a asp-controller="Home" asp-action="Privacy">Learn how it works <span>→</span></a></div>
+    </div>
+</section>

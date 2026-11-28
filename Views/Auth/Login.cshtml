@@ -1,0 +1,53 @@
+@model AirQualityPredictionSystem.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Log in";
+}
+
+<main class="auth-page">
+    <div class="container-xl">
+        <div class="auth-login-card">
+            <aside class="auth-login-rail">
+                <div class="auth-brand-mark"><span>⌁</span> AIR QUALITY INTELLIGENCE</div>
+                <div class="auth-rail-content"><span class="auth-kicker">WELCOME BACK</span><h1>Your cleaner<br /><strong>day starts here.</strong></h1><p>One secure workspace for live air-quality insight, personalized alerts, and healthier journeys.</p></div>
+                <div class="auth-rail-stats"><div><strong>01</strong><span>Live monitoring</span></div><div><strong>02</strong><span>Personal alerts</span></div><div><strong>03</strong><span>Smarter routes</span></div></div>
+                <div class="auth-rail-footer"><span class="auth-rail-pulse"></span>Environmental intelligence, made personal</div>
+            </aside>
+            <section class="auth-login-form auth-form-panel">
+                <div class="auth-form-heading"><span class="auth-form-icon">↗</span><div><span class="auth-kicker">YOUR AIR WORKSPACE</span><h2>Welcome back</h2></div></div>
+                <p class="auth-form-intro">Log in to continue to your personalized dashboard.</p>
+
+                <form asp-action="Login" method="post">
+                    <input asp-for="ReturnUrl" type="hidden" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+                    <div class="auth-field mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" autocomplete="username" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="auth-field mb-3">
+                        <label asp-for="Password" class="form-label"></label>
+                        <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label"></label>
+                    </div>
+
+                    <button type="submit" class="auth-submit">Log in to dashboard <span>→</span></button>
+                </form>
+
+                <p class="auth-switch">New to Air Quality Intelligence? <a asp-action="Register">Create your account <span>→</span></a></p>
+                <div class="auth-note"><span>♧</span><small>Your credentials are protected by ASP.NET Core Identity.</small></div>
+                <div class="auth-login-divider"><span>SECURE ACCESS</span></div>
+            </section>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

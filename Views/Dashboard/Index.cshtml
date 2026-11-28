@@ -1,0 +1,271 @@
+@model AirQualityPredictionSystem.ViewModels.DashboardViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Air Quality Dashboard";
+    var displayName = Model.FullName ?? Model.UserName;
+    var currentAqi = Model.CurrentAirQuality?.AQIValue;
+    var aqiCategory = currentAqi switch
+    {
+        >= 0 and <= 50 => "Good",
+        >= 51 and <= 100 => "Satisfactory",
+        >= 101 and <= 200 => "Moderate",
+        >= 201 and <= 300 => "Poor",
+        >= 301 and <= 400 => "Very Poor",
+        >= 401 and <= 500 => "Severe",
+        _ => "Unavailable"
+    };
+}
+
+<main class="dashboard-page">
+    <div class="container-xl dashboard-shell">
+        <section class="dashboard-intro">
+            <div>
+                <span class="dashboard-eyebrow">Your air-quality command center</span>
+                <h1>Delhi Air Quality<br /><span>Intelligence Dashboard</span></h1>
+                <p>Explore live Delhi air-quality conditions, station readings, weather insights, and clearly labeled prediction availability.</p>
+            </div>
+            <div class="dashboard-intro-meta">
+                <span>Selected city</span><strong>@(Model.HasSavedPreference ? Model.PreferredLocation : "Delhi")</strong>
+                <small>@(Model.CurrentAirQuality?.StationName ?? "No selected station")</small>
+            </div>
+        </section>
+
+        @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+        {
+            <div class="alert alert-success" role="status">@Model.StatusMessage</div>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.DelhiStationsMessage))
+        {
+            <div class="alert alert-info" role="status">@Model.DelhiStationsMessage</div>
+        }
+
+        <section class="feature-stat-strip dashboard-summary-strip mb-4" aria-label="Air quality summary">
+            <div><strong>@Model.RegisteredStationCount</strong><span>Registered stations</span></div>
+            <div><strong>@Model.DelhiStationCount</strong><span>Provider stations returned</span></div>
+            <div><strong>@(Model.AverageAqi?.ToString() ?? "—")</strong><span>Average available AQI</span></div>
+            <div><strong>@(Model.ActiveAlertCount == 0 ? "0" : Model.ActiveAlertCount.ToString())</strong><span>Unread personal alerts</span></div>
+        </section>
+
+        <section class="aqi-overview">
+            <div class="aqi-overview-main"><span class="dashboard-eyebrow">Current AQI</span><strong>@(currentAqi?.ToString() ?? "—")</strong><span class="aqi-category @aqiCategory.ToLowerInvariant().Replace(" ", "-")">@aqiCategory</span><small>@(Model.CurrentAirQuality?.StationName ?? "Verified station reading unavailable")</small></div>
+            <div class="aqi-overview-item"><span>PM2.5</span><strong>@(Model.CurrentAirQuality?.PM25?.ToString("0.##") ?? "—")</strong><small>provider units</small></div>
+            <div class="aqi-overview-item"><span>Temperature</span><strong>@(Model.CurrentWeather?.TemperatureCelsius?.ToString("0.#") ?? "—")°C</strong><small>@(Model.CurrentWeather?.Condition ?? "Weather unavailable")</small></div>
+            <div class="aqi-overview-item"><span>Humidity</span><strong>@(Model.CurrentWeather?.RelativeHumidity?.ToString() ?? "—")%</strong><small>Open-Meteo</small></div>
+            <div class="aqi-overview-item"><span>Wind speed</span><strong>@(Model.CurrentWeather?.WindSpeedKph?.ToString("0.#") ?? "—")</strong><small>km/h</small></div>
+        </section>
+
+        <section class="dashboard-intelligence-grid">
+            <div class="dashboard-panel dashboard-map-panel">
+                <div class="dashboard-panel-header"><div><span class="dashboard-eyebrow">Registered monitoring network</span><h2>Delhi Air Quality Map</h2><p>Every active station in the database is shown. Missing readings use a neutral marker and remain in the directory.</p></div><div class="dashboard-heading-actions"><span class="dashboard-count">@Model.DelhiStationCount stations</span><form asp-action="SynchronizeStations" method="post"><button type="submit" class="secondary-action">Sync station directory</button></form></div></div>
+                <div id="delhiStationMap" class="dashboard-map" aria-label="Delhi air quality monitoring map"></div>
+                <div class="dashboard-map-legend">
+                    <span><i class="aqi-legend-dot good"></i>Good (0-50)</span>
+                    <span><i class="aqi-legend-dot satisfactory"></i>Satisfactory (51-100)</span>
+                    <span><i class="aqi-legend-dot moderate"></i>Moderate (101-200)</span>
+                    <span><i class="aqi-legend-dot poor"></i>Poor (201-300)</span>
+                    <span><i class="aqi-legend-dot very-poor"></i>Very Poor (301-400)</span>
+                    <span><i class="aqi-legend-dot severe"></i>Severe (401+)</span>
+                    <span><i class="aqi-legend-dot unavailable"></i>No Data</span>
+                </div>
+            </div>
+            <div class="dashboard-panel forecast-panel">
+                <div class="dashboard-panel-header"><div><span class="dashboard-eyebrow">Model intelligence</span><h2>AI Air Quality Forecast</h2><p>Forecast values are shown only when the prediction service returns a trained model response.</p></div><span class="dashboard-count">AI</span></div>
+                <div class="forecast-unavailable"><span>✦</span><strong>Prediction service unavailable</strong><p>No FastAPI/LSTM prediction endpoint is currently configured. Measured OpenAQ values and weather remain separate from predictions.</p></div>
+                <div class="forecast-slots"><span>1 hour <b>—</b></span><span>6 hours <b>—</b></span><span>12 hours <b>—</b></span><span>24 hours <b>—</b></span></div>
+            </div>
+        </section>
+
+        <section class="dashboard-panel monitoring-panel">
+            <div class="dashboard-panel-header">
+                <div>
+                    <span class="dashboard-eyebrow">Station directory</span>
+                    <h2>Monitoring Locations</h2>
+                    <p>All @Model.DelhiStationCount active database station(s), including locations without a current measurement.</p>
+                </div>
+                <div class="dashboard-heading-actions">
+                    <span class="dashboard-count">
+                        <span class="station-stat">@Model.AvailableAqiStationCount</span> with AQI, 
+                        <span class="station-stat">@Model.AvailableWeatherStationCount</span> with weather
+                    </span>
+                </div>
+            </div>
+            @if (Model.DelhiStations.Count == 0)
+            {
+                <div class="dashboard-empty-state">
+                    <div class="dashboard-empty-icon">📍</div>
+                    <h3>No stations are registered</h3>
+                    <p>Stations are loaded from the database. Once stations are available, their live air quality readings and weather information will be displayed here.</p>
+                </div>
+            }
+            else
+            {
+                <div class="monitoring-grid">
+                    @foreach (var station in Model.DelhiStations)
+                    {
+                        var aqiClass = station.AQIValue switch
+                        {
+                            >= 0 and <= 50 => "aqi-good",
+                            >= 51 and <= 100 => "aqi-satisfactory",
+                            >= 101 and <= 200 => "aqi-moderate",
+                            >= 201 and <= 300 => "aqi-poor",
+                            >= 301 and <= 400 => "aqi-very-poor",
+                            >= 401 and <= 500 => "aqi-severe",
+                            _ => "aqi-unavailable"
+                        };
+
+                        <article class="monitoring-card @aqiClass" data-station-id="@station.Id" data-latitude="@station.Latitude" data-longitude="@station.Longitude" role="button" tabindex="0">
+                            <div class="monitoring-card-heading">
+                                <div>
+                                    <span class="station-label">@(station.StationCode ?? "Station")</span>
+                                    <h3>@station.Name</h3>
+                                    <small>@(station.Area ?? station.Locality)@(string.IsNullOrWhiteSpace(station.State) ? "" : $", {station.State}")</small>
+                                </div>
+                                <span class="station-marker-icon">📍</span>
+                            </div>
+
+                            <div class="monitoring-readings">
+                                <div>
+                                    <span>AQI</span>
+                                    <strong>@(station.AQIValue?.ToString() ?? "—")</strong>
+                                    <em class="aqi-category">@station.AqiCategory</em>
+                                </div>
+                                <div>
+                                    <span>@station.PrimaryParameter</span>
+                                    <strong>@(station.PrimaryReading?.ToString("0.##") ?? "—")</strong>
+                                    <small>µg/m³</small>
+                                </div>
+                            </div>
+
+                            <!-- Pollutant Grid -->
+                            <div class="station-pollutants-grid">
+                                <div class="pollutant-item">
+                                    <span>PM2.5</span>
+                                    <strong>@(station.PM25?.ToString("0.##") ?? "—")</strong>
+                                    <small>µg/m³</small>
+                                </div>
+                                <div class="pollutant-item">
+                                    <span>PM10</span>
+                                    <strong>@(station.PM10?.ToString("0.##") ?? "—")</strong>
+                                    <small>µg/m³</small>
+                                </div>
+                                <div class="pollutant-item">
+                                    <span>NO₂</span>
+                                    <strong>@(station.NO2?.ToString("0.##") ?? "—")</strong>
+                                    <small>µg/m³</small>
+                                </div>
+                                <div class="pollutant-item">
+                                    <span>SO₂</span>
+                                    <strong>@(station.SO2?.ToString("0.##") ?? "—")</strong>
+                                    <small>µg/m³</small>
+                                </div>
+                                <div class="pollutant-item">
+                                    <span>CO</span>
+                                    <strong>@(station.CO?.ToString("0.##") ?? "—")</strong>
+                                    <small>µg/m³</small>
+                                </div>
+                                <div class="pollutant-item">
+                                    <span>O₃</span>
+                                    <strong>@(station.O3?.ToString("0.##") ?? "—")</strong>
+                                    <small>µg/m³</small>
+                                </div>
+                                <div class="pollutant-item">
+                                    <span>NH₃</span>
+                                    <strong>@(station.NH3?.ToString("0.##") ?? "—")</strong>
+                                    <small>µg/m³</small>
+                                </div>
+                            </div>
+
+                            <div class="monitoring-weather">
+                                <strong>
+                                    <span>@(station.Weather?.WeatherIcon ?? "🌡️")</span>
+                                    @(station.Weather?.TemperatureCelsius?.ToString("0.#") ?? "—")°C
+                                </strong>
+                                <span>@(station.Weather?.Condition ?? "Weather unavailable")</span>
+                                <small>
+                                    💧 Humidity: @(station.Weather?.RelativeHumidity?.ToString() ?? "—")% 
+                                    💨 Wind: @(station.Weather?.WindSpeedKph?.ToString("0.#") ?? "—") km/h
+                                    @if (!string.IsNullOrEmpty(station.Weather?.WindDirection))
+                                    {
+                                        <span>(@(station.Weather.WindDirection))</span>
+                                    }
+                                </small>
+                            </div>
+
+                            <small class="monitoring-updated">
+                                @(station.RecordedAt is null ? "No air-quality reading" : $"AQI updated {station.RecordedAt.Value.ToLocalTime():d MMM, h:mm tt}")
+                                · Weather: Real-time
+                            </small>
+                        </article>
+                    }
+                </div>
+            }
+        </section>
+
+        <section class="dashboard-bottom-grid">
+            <section class="dashboard-panel dashboard-current-panel">
+                <div class="dashboard-panel-header"><div><span class="dashboard-eyebrow">Nearest active station</span><h2>Station readings</h2><p>Pollutant measurements returned by OpenAQ.</p></div><span class="dashboard-count">Live</span></div>
+                @if (Model.CurrentAirQuality is null)
+                {
+                    <div class="dashboard-empty-state compact"><strong>No current air-quality data</strong><p>Save your location and refresh to retrieve verified measurements.</p></div>
+                }
+                else
+                {
+                    <div class="pollutant-grid"><div><span>PM2.5</span><strong>@(Model.CurrentAirQuality.PM25?.ToString("0.##") ?? "—")</strong></div><div><span>PM10</span><strong>@(Model.CurrentAirQuality.PM10?.ToString("0.##") ?? "—")</strong></div><div><span>NO₂</span><strong>@(Model.CurrentAirQuality.NO2?.ToString("0.##") ?? "—")</strong></div><div><span>SO₂</span><strong>@(Model.CurrentAirQuality.SO2?.ToString("0.##") ?? "—")</strong></div><div><span>NH₃</span><strong>@(Model.CurrentAirQuality.NH3?.ToString("0.##") ?? "—")</strong></div></div>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.AirQualityMessage)){<div class="small text-muted mt-3">@Model.AirQualityMessage</div>}
+                <form asp-action="RefreshCurrentAirQuality" method="post" class="mt-3"><button class="landing-button landing-button-primary" type="submit">Refresh measurements <span>↻</span></button></form>
+            </section>
+            <section class="dashboard-panel dashboard-preferences-panel"><div class="dashboard-panel-header"><div><span class="dashboard-eyebrow">Personal monitoring</span><h2>Monitoring preferences</h2><p>Set the location used for current air quality and weather.</p></div><span class="dashboard-count">GPS</span></div><form asp-action="SavePreference" method="post"><div asp-validation-summary="ModelOnly" class="text-danger"></div><label asp-for="PreferredLocation"></label><input asp-for="PreferredLocation" class="form-control mb-3" placeholder="City or neighborhood" /><div class="row"><div class="col-6"><label asp-for="Latitude"></label><input asp-for="Latitude" class="form-control mb-3" step="any" /></div><div class="col-6"><label asp-for="Longitude"></label><input asp-for="Longitude" class="form-control mb-3" step="any" /></div></div><label asp-for="AlertThreshold"></label><input asp-for="AlertThreshold" class="form-control mb-3" /><label asp-for="HealthSensitivity"></label><input asp-for="HealthSensitivity" class="form-control mb-3" /><button class="landing-button landing-button-primary" type="submit">Save preferences</button></form></section>
+        </section>
+    </div>
+</main>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script>
+        (() => {
+            const stations = @Html.Raw(JsonSerializer.Serialize(Model.DelhiStations, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }));
+            const mapElement = document.getElementById('delhiStationMap');
+            if (!mapElement || typeof L === 'undefined') return;
+            const map = L.map(mapElement, { scrollWheelZoom: false, zoomControl: true }).setView([28.6139, 77.2090], 10);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+            const markers = new Map(), bounds = [];
+             const markerStyle = category => {
+                 const styles = {
+                     good: { color: '#168b58', fillColor: '#35c27f' },
+                     satisfactory: { color: '#6f9f2d', fillColor: '#a9d85d' },
+                     moderate: { color: '#b28a00', fillColor: '#f5d547' },
+                     poor: { color: '#c76a16', fillColor: '#f39a3d' },
+                     'very-poor': { color: '#bd3f35', fillColor: '#e25a50' },
+                     severe: { color: '#7d2630', fillColor: '#a92f3d' },
+                     unavailable: { color: '#697d83', fillColor: '#aab8bc' }
+                 };
+                 return styles[category.toLowerCase().replaceAll(' ', '-')] ?? styles.unavailable;
+             };
+             stations.forEach(station => {
+                if (!Number.isFinite(station.latitude) || !Number.isFinite(station.longitude)) return;
+                 const style = markerStyle(station.aqiCategory);
+                 const marker = L.circleMarker([station.latitude, station.longitude], { radius: 9, color: style.color, fillColor: style.fillColor, fillOpacity: .92, weight: 3 }).addTo(map);
+                 const popup = document.createElement('div');
+                 popup.className = 'station-map-popup';
+                 popup.innerHTML = `<strong></strong><small></small><div class="popup-aqi"></div><div class="popup-pollutants"></div><div class="popup-weather"></div><em></em>`;
+                 popup.querySelector('strong').textContent = station.name;
+                 popup.querySelector('small').textContent = [station.area, station.locality].filter(Boolean).join(', ') || 'Location unavailable';
+                 popup.querySelector('.popup-aqi').textContent = `AQI: ${station.aqiValue ?? 'Unavailable'} (${station.aqiCategory})`;
+                 popup.querySelector('.popup-pollutants').textContent = `PM2.5 ${station.pm25 ?? '—'} · PM10 ${station.pm10 ?? '—'} · NO₂ ${station.no2 ?? '—'} · SO₂ ${station.so2 ?? '—'} · CO ${station.co ?? '—'} · O₃ ${station.o3 ?? '—'} · NH₃ ${station.nh3 ?? '—'}`;
+                 popup.querySelector('.popup-weather').textContent = `Weather: ${station.weather?.condition ?? 'Unavailable'} · ${station.weather?.temperatureCelsius ?? '—'}°C · Humidity ${station.weather?.relativeHumidity ?? '—'}% · Wind ${station.weather?.windSpeedKph ?? '—'} km/h`;
+                 popup.querySelector('em').textContent = station.recordedAt ? `Air reading ${new Date(station.recordedAt).toLocaleString()} · ${station.dataSource ?? 'Source unavailable'}` : 'No stored air-quality reading';
+                 marker.bindPopup(popup);
+                markers.set(String(station.id), marker); bounds.push([station.latitude, station.longitude]);
+            });
+            if (bounds.length > 1) map.fitBounds(bounds, { padding: [24, 24] });
+            document.querySelectorAll('.monitoring-card').forEach(card => card.addEventListener('click', () => {
+                document.querySelectorAll('.monitoring-card').forEach(item => item.classList.remove('selected'));
+                card.classList.add('selected'); const marker = markers.get(card.dataset.stationId); if (marker) { map.setView(marker.getLatLng(), 13); marker.openPopup(); }
+            }));
+            setTimeout(() => map.invalidateSize(), 250);
+        })();
+    </script>
+}

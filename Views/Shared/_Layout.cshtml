@@ -1,0 +1,85 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#071b2a" />
+    <title>@ViewData["Title"] - Air Quality Intelligence</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/AirQualityPredictionSystem.styles.css" asp-append-version="true" />
+    <!-- Leaflet CSS for interactive mapping -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <link rel="stylesheet" href="~/css/dashboard-map.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/dashboard-cards.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/dashboard-animations.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/alerts-styling.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg environmental-nav">
+            <div class="container-xl">
+                <a class="brand-lockup" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+                    <span class="brand-copy">
+                        <strong>Air Quality <em>Intelligence</em></strong>
+                        <small>AI-powered environmental insight</small>
+                    </span>
+                </a>
+                <button class="navbar-toggler nav-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNavigation">
+                    <ul class="navbar-nav mx-auto nav-links">
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="@(User.Identity?.IsAuthenticated == true ? "Welcome" : "Index")">Home</a></li>
+                        <li class="nav-item"><a class="nav-link" href="@Url.Action("Index", "Home")#features">Features</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Privacy">About us</a></li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+                            <li class="nav-item"><a class="nav-link @(currentController == "Dashboard" ? "active" : "")" asp-controller="Dashboard" asp-action="Index" aria-current="@(currentController == "Dashboard" ? "page" : null)">Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link @(currentController == "Alert" ? "active" : "")" asp-controller="Alert" asp-action="Index" aria-current="@(currentController == "Alert" ? "page" : null)">Alerts</a></li>
+                            <li class="nav-item"><a class="nav-link @(currentController == "Route" ? "active" : "")" asp-controller="Route" asp-action="Index" aria-current="@(currentController == "Route" ? "page" : null)">Routes</a></li>
+                            <li class="nav-item"><a class="nav-link @(currentController == "Profile" ? "active" : "")" asp-controller="Profile" asp-action="Index" aria-current="@(currentController == "Profile" ? "page" : null)">Profile</a></li>
+                        }
+                    </ul>
+                    <div class="nav-actions">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <a class="nav-dashboard-link" asp-controller="Dashboard" asp-action="Index">Dashboard <span>↗</span></a>
+                            <form asp-controller="Auth" asp-action="Logout" method="post">
+                                <button type="submit" class="nav-logout">Log out</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="nav-login" asp-controller="Auth" asp-action="Login">Log in</a>
+                            <a class="nav-cta" asp-controller="Auth" asp-action="Register">Go to platform <span>→</span></a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container-xl footer-inner">
+            <div class="footer-brand"><span class="brand-mark small" aria-hidden="true"><span></span><span></span><span></span></span><span>Air Quality Intelligence</span></div>
+            <p>Making cleaner decisions easier, one breath at a time.</p>
+            <span>© 2026 Air Quality Intelligence</span>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Leaflet JS for interactive mapping -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/dashboard-map.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

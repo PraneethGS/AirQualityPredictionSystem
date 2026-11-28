@@ -1,0 +1,393 @@
+@model AirQualityPredictionSystem.ViewModels.HomeViewModel
+@{
+    ViewData["Title"] = "Breathe Better";
+}
+
+<main class="landing-page">
+    <section class="landing-hero">
+        <div class="container-xl landing-hero-grid">
+            <div class="landing-hero-copy">
+                <span class="landing-kicker">AI powered <i></i> Real time <i></i> Personal</span>
+                <h1>Breathe Better.<br /><span>Move Smarter.</span></h1>
+                <p>Real-time air-quality monitoring, intelligent forecasts, and pollution-aware routes to help you plan better, travel smarter, and make healthier decisions.</p>
+                <div class="landing-actions">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a class="landing-button landing-button-primary" asp-controller="Dashboard" asp-action="Index">Explore Dashboard <span>→</span></a>
+                    }
+                    else
+                    {
+                        <a class="landing-button landing-button-primary" asp-controller="Auth" asp-action="Register">Explore Dashboard <span>→</span></a>
+                    }
+                    <a class="landing-button landing-button-secondary" href="#features">Explore Features <span>↘</span></a>
+                </div>
+                <p class="landing-trust"><strong>✓</strong> Built for cleaner, healthier journeys.</p>
+            </div>
+            <div class="landing-photo-wrap">
+                <div class="landing-photo-frame">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/8/86/India_Gate_1_%28New_Delhi%29.jpg" alt="India Gate in New Delhi" />
+                    <div class="landing-photo-overlay"></div>
+                </div>
+                <div class="landing-photo-card">
+                    <span class="landing-photo-status"><i></i> Delhi air quality</span>
+                    <strong>Your city. Your air.<br />Your awareness.</strong>
+                </div>
+                <span class="landing-photo-caption">India Gate · New Delhi</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- System Metrics -->
+    <section class="landing-metrics">
+        <div class="container-xl landing-metrics-grid">
+            <div><strong>@Model.MonitoringStationCount</strong><span>Active stations tracked</span></div>
+            <div><strong>@Model.MeasurementCount</strong><span>Measurements stored</span></div>
+            <div><strong>24/7</strong><span>Real-time monitoring</span></div>
+            <div><strong>7+</strong><span>Pollutants tracked</span></div>
+        </div>
+    </section>
+
+    <!-- Health & Environmental Metrics -->
+    <section class="landing-health-metrics">
+        <div class="container-xl">
+            <div class="health-metrics-header">
+                <span class="landing-overline">Understand Your Environment</span>
+                <h2>Why Air Quality Matters</h2>
+                <p>Real-time data helps you make informed health decisions every day</p>
+            </div>
+
+            <div class="health-metrics-grid">
+                <!-- Sensitive Groups Card -->
+                <article class="health-stat-card">
+                    <div class="health-stat-icon">👶</div>
+                    <h3>Children & Infants</h3>
+                    <div class="health-stat-content">
+                        <p class="stat-value"><strong>More Vulnerable</strong></p>
+                        <ul class="health-impacts">
+                            <li>Developing lungs still growing</li>
+                            <li>Breathe more air per body weight</li>
+                            <li>Spend more time outdoors</li>
+                            <li>Higher respiratory infection risk</li>
+                        </ul>
+                    </div>
+                    <div class="health-threshold">
+                        <span class="label">Safe AQI Level:</span>
+                        <span class="value good">0-50</span>
+                    </div>
+                </article>
+
+                <!-- Healthy Adults Card -->
+                <article class="health-stat-card">
+                    <div class="health-stat-icon">🏃</div>
+                    <h3>Adults</h3>
+                    <div class="health-stat-content">
+                        <p class="stat-value"><strong>Generally Resilient</strong></p>
+                        <ul class="health-impacts">
+                            <li>Peak lung function</li>
+                            <li>Can handle moderate exposure</li>
+                            <li>Active lifestyle flexibility</li>
+                            <li>Monitor for long-term effects</li>
+                        </ul>
+                    </div>
+                    <div class="health-threshold">
+                        <span class="label">Comfortable Range:</span>
+                        <span class="value satisfactory">0-100</span>
+                    </div>
+                </article>
+
+                <!-- Elderly Card -->
+                <article class="health-stat-card">
+                    <div class="health-stat-icon">👴</div>
+                    <h3>Elderly Persons</h3>
+                    <div class="health-stat-content">
+                        <p class="stat-value"><strong>Special Attention Needed</strong></p>
+                        <ul class="health-impacts">
+                            <li>Declining lung capacity</li>
+                            <li>Pre-existing health conditions</li>
+                            <li>Weakened immune system</li>
+                            <li>Medication interactions possible</li>
+                        </ul>
+                    </div>
+                    <div class="health-threshold">
+                        <span class="label">Safe AQI Level:</span>
+                        <span class="value good">0-50</span>
+                    </div>
+                </article>
+
+                <!-- People with Conditions Card -->
+                <article class="health-stat-card">
+                    <div class="health-stat-icon">🏥</div>
+                    <h3>Pre-existing Conditions</h3>
+                    <div class="health-stat-content">
+                        <p class="stat-value"><strong>Require Extra Caution</strong></p>
+                        <ul class="health-impacts">
+                            <li><strong>Asthma:</strong> Avoid AQI >100</li>
+                            <li><strong>Heart Disease:</strong> Avoid AQI >75</li>
+                            <li><strong>COPD:</strong> Avoid AQI >50</li>
+                            <li><strong>Diabetes:</strong> Monitor closely at all times</li>
+                        </ul>
+                    </div>
+                    <div class="health-threshold">
+                        <span class="label">Maximum Safe AQI:</span>
+                        <span class="value moderate">50-75</span>
+                    </div>
+                </article>
+            </div>
+
+            <!-- Environmental Diseases Section -->
+            <div class="health-diseases-section">
+                <h3>Environment-Related Diseases & AQI Thresholds</h3>
+                <div class="diseases-table">
+                    <div class="disease-row disease-header">
+                        <span class="disease-name">Disease/Condition</span>
+                        <span class="disease-triggers">Triggered by Pollutants</span>
+                        <span class="disease-aqi">Dangerous AQI Level</span>
+                    </div>
+
+                    <div class="disease-row">
+                        <span class="disease-name"><strong>Respiratory Infection</strong></span>
+                        <span class="disease-triggers">PM2.5, PM10, NO₂, SO₂</span>
+                        <span class="disease-aqi"><span class="badge poor">&gt; 150</span></span>
+                    </div>
+
+                    <div class="disease-row">
+                        <span class="disease-name"><strong>Asthma Episodes</strong></span>
+                        <span class="disease-triggers">Ozone, NO₂, PM2.5</span>
+                        <span class="disease-aqi"><span class="badge moderate">&gt; 100</span></span>
+                    </div>
+
+                    <div class="disease-row">
+                        <span class="disease-name"><strong>Bronchitis</strong></span>
+                        <span class="disease-triggers">SO₂, PM10, PM2.5</span>
+                        <span class="disease-aqi"><span class="badge poor">&gt; 150</span></span>
+                    </div>
+
+                    <div class="disease-row">
+                        <span class="disease-name"><strong>Cardiovascular Disease</strong></span>
+                        <span class="disease-triggers">PM2.5, PM10, CO</span>
+                        <span class="disease-aqi"><span class="badge moderate">&gt; 75</span></span>
+                    </div>
+
+                    <div class="disease-row">
+                        <span class="disease-name"><strong>Bronchial Hyperactivity</strong></span>
+                        <span class="disease-triggers">Ozone, NO₂</span>
+                        <span class="disease-aqi"><span class="badge moderate">&gt; 100</span></span>
+                    </div>
+
+                    <div class="disease-row">
+                        <span class="disease-name"><strong>Lung Cancer Risk</strong></span>
+                        <span class="disease-triggers">PM2.5 (long-term)</span>
+                        <span class="disease-aqi"><span class="badge satisfactory">Chronic &gt; 35</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daily Precautions by AQI Level -->
+            <div class="aqi-precautions-section">
+                <h3>Daily Health Precautions by AQI Level</h3>
+                <div class="precautions-grid">
+                    <div class="precaution-card">
+                        <span class="precaution-aqi-label good">GOOD (0-50)</span>
+                        <h4>Air Quality is Good</h4>
+                        <ul>
+                            <li>✓ Exercise outdoors freely</li>
+                            <li>✓ Open windows for ventilation</li>
+                            <li>✓ All activities safe</li>
+                            <li>✓ No special precautions needed</li>
+                        </ul>
+                    </div>
+
+                    <div class="precaution-card">
+                        <span class="precaution-aqi-label satisfactory">SATISFACTORY (51-100)</span>
+                        <h4>Moderate Air Quality</h4>
+                        <ul>
+                            <li>◐ Sensitive groups should limit outdoor exertion</li>
+                            <li>◐ When outside, take breaks</li>
+                            <li>◐ Close windows during peak traffic hours</li>
+                            <li>◐ Consider wearing mask if sensitive</li>
+                        </ul>
+                    </div>
+
+                    <div class="precaution-card">
+                        <span class="precaution-aqi-label moderate">MODERATE (101-200)</span>
+                        <h4>Unhealthy for Sensitive Groups</h4>
+                        <ul>
+                            <li>✗ Children & elderly should stay indoors</li>
+                            <li>✗ Avoid strenuous outdoor activities</li>
+                            <li>✗ Wear N95/N99 mask if going out</li>
+                            <li>✗ Reduce time spent outdoors</li>
+                        </ul>
+                    </div>
+
+                    <div class="precaution-card">
+                        <span class="precaution-aqi-label poor">POOR (201-300)</span>
+                        <h4>Unhealthy for Everyone</h4>
+                        <ul>
+                            <li>✗ Avoid outdoor activities</li>
+                            <li>✗ Keep windows, doors closed</li>
+                            <li>✗ Use air purifier indoors</li>
+                            <li>✗ Consider staying indoors</li>
+                        </ul>
+                    </div>
+
+                    <div class="precaution-card">
+                        <span class="precaution-aqi-label very-poor">VERY POOR (301-400)</span>
+                        <h4>Very Unhealthy</h4>
+                        <ul>
+                            <li>✗ Remain indoors</li>
+                            <li>✗ All outdoor activities cancelled</li>
+                            <li>✗ Use N95/N99 masks indoors</li>
+                            <li>✗ Seek medical advice if symptomatic</li>
+                        </ul>
+                    </div>
+
+                    <div class="precaution-card">
+                        <span class="precaution-aqi-label severe">SEVERE (>400)</span>
+                        <h4>Hazardous</h4>
+                        <ul>
+                            <li>✗ Emergency conditions</li>
+                            <li>✗ Everyone must stay indoors</li>
+                            <li>✗ Seal windows and doors</li>
+                            <li>✗ Use medical-grade filtration</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Real-time Air Quality Summary Section -->
+    <section class="landing-realtime-section">
+        <div class="container-xl">
+            <div class="landing-realtime-header">
+                <span class="landing-overline">Current State</span>
+                <h2>Delhi Air Quality Status</h2>
+                <p>Live environmental measurements and insights from our monitoring network</p>
+            </div>
+
+            <div class="landing-realtime-grid">
+                <!-- Main AQI Card -->
+                <article class="realtime-aqi-card">
+                    <div class="aqi-main-display">
+                        <span class="aqi-label">Current AQI</span>
+                        <div class="aqi-value-section">
+                            <strong class="aqi-number">--</strong>
+                            <span class="aqi-category good">Data Loading...</span>
+                        </div>
+                        <small class="aqi-timestamp">Updated in real-time</small>
+                    </div>
+                    <div class="aqi-description">
+                        <p class="aqi-range-guide">
+                            <strong>AQI Scale:</strong><br/>
+                            0-50: Good | 51-100: Satisfactory | 101-200: Moderate | 201-300: Poor | 301-400: Very Poor | >400: Severe
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Primary Pollutants -->
+                <article class="realtime-pollutant-card">
+                    <span class="card-title">Major Pollutants</span>
+                    <div class="pollutant-grid">
+                        <div class="pollutant-item">
+                            <span class="pollutant-name">PM2.5</span>
+                            <strong class="pollutant-value">--</strong>
+                            <small>µg/m³</small>
+                        </div>
+                        <div class="pollutant-item">
+                            <span class="pollutant-name">PM10</span>
+                            <strong class="pollutant-value">--</strong>
+                            <small>µg/m³</small>
+                        </div>
+                        <div class="pollutant-item">
+                            <span class="pollutant-name">NO₂</span>
+                            <strong class="pollutant-value">--</strong>
+                            <small>µg/m³</small>
+                        </div>
+                        <div class="pollutant-item">
+                            <span class="pollutant-name">SO₂</span>
+                            <strong class="pollutant-value">--</strong>
+                            <small>µg/m³</small>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Health Impact -->
+                <article class="realtime-health-card">
+                    <span class="card-title">Health Recommendations</span>
+                    <div class="health-recommendations">
+                        <div class="recommendation-item">
+                            <span class="rec-icon">👥</span>
+                            <span>Sensitive groups should limit outdoor activity</span>
+                        </div>
+                        <div class="recommendation-item">
+                            <span class="rec-icon">🏃</span>
+                            <span>Exercise outdoors with caution</span>
+                        </div>
+                        <div class="recommendation-item">
+                            <span class="rec-icon">🪟</span>
+                            <span>Keep windows closed during peak hours</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Weather Context -->
+                <article class="realtime-weather-card">
+                    <span class="card-title">Weather Conditions</span>
+                    <div class="weather-display">
+                        <div class="weather-main">
+                            <span class="weather-icon">☁️</span>
+                            <div>
+                                <strong class="temperature">-- °C</strong>
+                                <small class="weather-status">Loading...</small>
+                            </div>
+                        </div>
+                        <div class="weather-details">
+                            <span><strong>Humidity:</strong> --%</span>
+                            <span><strong>Wind:</strong> -- km/h</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+            <!-- Live Action -->
+            <div class="landing-realtime-cta">
+                <p>Get real-time alerts and detailed analysis with your personalized dashboard</p>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a class="landing-button landing-button-secondary" asp-controller="Dashboard" asp-action="Index">View Full Dashboard <span>→</span></a>
+                }
+                else
+                {
+                    <a class="landing-button landing-button-secondary" asp-controller="Auth" asp-action="Register">Create Account <span>→</span></a>
+                }
+            </div>
+        </div>
+    </section>
+
+    <section class="landing-section" id="features">
+        <div class="container-xl">
+            <div class="landing-section-heading">
+                <span class="landing-overline">Intelligence for every journey</span>
+                <h2>One clearer picture of the air around you.</h2>
+                <p>Make informed decisions with measured air-quality data, useful weather context, and transparent environmental insight.</p>
+            </div>
+            <div class="landing-feature-grid">
+                <article class="landing-feature-card"><span class="landing-feature-icon">⌁</span><h3>Real-Time AQI Monitoring</h3><p>Monitor current air quality and pollutant concentrations from connected provider stations.</p></article>
+                <article class="landing-feature-card"><span class="landing-feature-icon">✦</span><h3>AI-Based AQI Prediction</h3><p>Understand future pollution levels when a trained prediction service is connected.</p></article>
+                <article class="landing-feature-card"><span class="landing-feature-icon">♧</span><h3>Personalized Pollution Alerts</h3><p>Set thresholds and health sensitivity preferences for guidance tailored to you.</p></article>
+                <article class="landing-feature-card"><span class="landing-feature-icon">↗</span><h3>Pollution-Aware Routes</h3><p>Plan journeys with environmental context as route and exposure services become available.</p></article>
+            </div>
+        </div>
+    </section>
+
+    <section class="landing-why">
+        <div class="container-xl landing-why-grid">
+            <div><span class="landing-overline">Why choose this platform?</span><h2>Better context for everyday decisions.</h2></div>
+            <div><p>Air Quality Intelligence brings station observations, weather information, personal preferences, and future prediction capabilities into one calm workspace.</p><p class="landing-muted">Every value is labeled by its source. If a provider or model is unavailable, the platform tells you clearly instead of filling the gap with assumptions.</p></div>
+        </div>
+    </section>
+
+    <section class="container-xl landing-cta-section">
+        <div class="landing-cta"><div><span class="landing-overline">Your next breath starts with awareness</span><h2>Make Every Breath Count.</h2><p>Stay informed about the air around you and make smarter everyday decisions.</p></div>@if (User.Identity?.IsAuthenticated == true){<a class="landing-button landing-button-primary" asp-controller="Dashboard" asp-action="Index">Explore Your Dashboard <span>→</span></a>}else{<a class="landing-button landing-button-primary" asp-controller="Auth" asp-action="Register">Explore Your Dashboard <span>→</span></a>}</div>
+    </section>
+</main>

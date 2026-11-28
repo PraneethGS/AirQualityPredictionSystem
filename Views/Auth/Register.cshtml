@@ -1,0 +1,76 @@
+@model AirQualityPredictionSystem.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Create account";
+}
+
+<main class="auth-page">
+    <div class="container-xl">
+        <div class="auth-register-card">
+            <header class="auth-register-header"><div class="auth-brand-mark auth-light-brand"><span>⌁</span> AIR QUALITY INTELLIGENCE</div><div class="auth-progress-label"><span>ACCOUNT SETUP</span><strong>1 <em>of</em> 2</strong></div><div class="auth-progress"><span></span></div></header>
+            <div class="auth-register-body">
+                <div class="auth-register-intro"><span class="auth-form-icon">✦</span><span class="auth-kicker">PERSONALIZED MONITORING</span><h1>Create your account</h1><p>Build your personal air-quality workspace and receive guidance that fits your everyday life.</p><div class="auth-benefit-cards"><div><span>⌁</span><strong>Live insights</strong><small>See real station measurements.</small></div><div><span>♧</span><strong>Health-aware</strong><small>Set preferences that matter.</small></div><div><span>↗</span><strong>Move smarter</strong><small>Plan cleaner journeys.</small></div></div></div>
+                <section class="auth-register-form auth-form-panel">
+                    <div class="auth-section-label"><span>01</span><strong>Basic information</strong><small>Tell us a little about yourself.</small></div>
+
+                <form asp-action="Register" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+                    <div class="auth-field mb-3">
+                        <label asp-for="FullName" class="form-label"></label>
+                        <input asp-for="FullName" class="form-control" autocomplete="name" />
+                        <span asp-validation-for="FullName" class="text-danger"></span>
+                    </div>
+
+                    <div class="auth-section-label auth-section-spaced"><span>02</span><strong>Secure your workspace</strong><small>Choose a password you can trust.</small></div>
+                    <div class="auth-field mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" autocomplete="email" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3 auth-field">
+                            <label asp-for="City" class="form-label"></label>
+                            <input asp-for="City" class="form-control" autocomplete="address-level2" />
+                            <span asp-validation-for="City" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3 auth-field">
+                            <label asp-for="State" class="form-label"></label>
+                            <input asp-for="State" class="form-control" autocomplete="address-level1" />
+                            <span asp-validation-for="State" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="auth-field mb-3">
+                        <label asp-for="Country" class="form-label"></label>
+                        <input asp-for="Country" class="form-control" autocomplete="country-name" />
+                        <span asp-validation-for="Country" class="text-danger"></span>
+                    </div>
+
+                    <div class="auth-field mb-3">
+                        <label asp-for="Password" class="form-label"></label>
+                        <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                        <div class="form-text">Use at least 8 characters with uppercase, lowercase, a number, and a symbol.</div>
+                    </div>
+
+                    <div class="auth-field mb-3">
+                        <label asp-for="ConfirmPassword" class="form-label"></label>
+                        <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="auth-submit">Create my account <span>→</span></button>
+                </form>
+
+                <p class="auth-switch">Already have an account? <a asp-action="Login">Log in instead <span>→</span></a></p>
+                <div class="auth-note"><span>♧</span><small>We use your details only to personalize your environmental experience.</small></div>
+                </section>
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

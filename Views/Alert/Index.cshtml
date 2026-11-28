@@ -1,0 +1,526 @@
+@model AirQualityPredictionSystem.ViewModels.AlertsViewModel
+@{
+    ViewData["Title"] = "Your alerts";
+}
+
+<div class="page-wrap alert-reference-page">
+    <div class="container-xl">
+        <div class="dashboard-heading page-reference-hero alert-hero">
+            <div>
+                <p class="eyebrow">Stay informed. Stay protected.</p>
+                <h1 class="section-heading mb-2">Air quality alerts</h1>
+                <p class="section-copy mb-0">Get timely guidance when verified measurements reach your personal safety threshold.</p>
+            </div>
+            <div class="alert-hero-status">
+                <span class="alert-status-icon">🚨</span>
+                <strong>@Model.UnreadCount unread</strong>
+                <small>Personal monitoring status</small>
+            </div>
+        </div>
+
+        <div class="alert-control-panel mb-4">
+            <div>
+                <span class="control-panel-icon">⚙️</span>
+                <div>
+                    <strong>Monitoring notifications</strong>
+                    <small>@(Model.NotificationsEnabled ? "In-app notifications are enabled in your profile." : "In-app notifications are disabled in your profile.")</small>
+                </div>
+            </div>
+            <span class="toggle-placeholder @(Model.NotificationsEnabled ? "is-enabled" : "")" role="img" aria-label="Notifications @(Model.NotificationsEnabled ? "enabled" : "disabled")">
+                <span></span>
+            </span>
+        </div>
+
+        <form method="get" class="alert-filter-panel mb-4">
+            <div>
+                <label for="alertType" class="form-label">Alert type</label>
+                <select id="alertType" name="alertType" class="form-select">
+                    <option value="">All types</option>
+                    @foreach (var type in Model.AlertTypes)
+                    {
+                        <option value="@type" selected="@(Model.AlertTypeFilter == type)">@type</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label for="read" class="form-label">Status</label>
+                <select id="read" name="read" class="form-select">
+                    <option value="">All alerts</option>
+                    <option value="unread" selected="@(Model.ReadFilter == "unread")">Unread</option>
+                    <option value="read" selected="@(Model.ReadFilter == "read")">Read</option>
+                </select>
+            </div>
+            <button type="submit" class="secondary-action align-self-end">Apply filters</button>
+        </form>
+
+        <div class="feature-stat-strip mb-4 alert-stat-strip">
+            <div>
+                <strong>@Model.UnreadCount</strong>
+                <span>Unread alerts</span>
+            </div>
+            <div>
+                <strong>@Model.Alerts.Count</strong>
+                <span>Total alerts</span>
+            </div>
+            <div>
+                <strong>Personal</strong>
+                <span>Threshold-based guidance</span>
+            </div>
+            @if (Model.UnreadCount > 0)
+            {
+                <form asp-action="MarkAllRead" method="post" class="alert-mark-all">
+                    <button class="secondary-action" type="submit">Mark all as read</button>
+                </form>
+            }
+        </div>
+
+        @if (Model.Alerts.Count == 0)
+        {
+            <div class="dashboard-panel dashboard-empty-state alert-empty-panel">
+                <div class="dashboard-empty-icon">✅</div>
+                <h2 class="h4">No pollution alerts at the moment</h2>
+                <p class="text-muted mb-3">Your monitoring stations are within safe air quality levels. Continue monitoring for real-time updates.</p>
+                <a class="primary-action" asp-controller="Dashboard" asp-action="Index">View dashboard <span>→</span></a>
+            </div>
+        }
+        else
+        {
+            <div class="alert-history-heading">
+                <div>
+                    <p class="eyebrow mb-1">Your notification history</p>
+                    <h2 class="h4 mb-0">Recent alerts</h2>
+                </div>
+                <span class="dashboard-status-badge">@Model.Alerts.Count total</span>
+            </div>
+            <div class="alert-list">
+                @foreach (var alert in Model.Alerts)
+                {
+                    <article class="alert-item @(alert.IsRead ? "is-read" : "is-unread")" data-alert-id="@alert.Id">
+                        <div class="alert-item-icon">
+                            @if (alert.IsRead)
+                            {
+                                <span>✓</span>
+                            }
+                            else
+                            {
+                                <span>!</span>
+                            }
+                        </div>
+                        <div class="alert-item-content">
+                            <div class="alert-item-header">
+                                <div>
+                                    <h3 class="alert-item-title">@alert.AlertType</h3>
+                                    <span class="badge badge-@alert.SeverityColor alert-severity-badge">@alert.Severity</span>
+                                    @if (!alert.IsRead)
+                                    {
+                                        <span class="badge badge-primary alert-new-badge">New</span>
+                                    }
+                                </div>
+                            </div>
+                            <p class="alert-item-message">@alert.Message</p>
+                            <div class="alert-item-meta">
+                                <span class="alert-date">📅 @alert.CreatedAt.ToLocalTime():g</span>
+                                @if (alert.AQIValue.HasValue)
+                                {
+                                    <span class="alert-aqi">
+                                        🌍 AQI: <strong>@alert.AQIValue</strong> 
+                                        <em class="aqi-label">(@alert.AQICategory)</em>
+                                    </span>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(alert.StationName))
+                                {
+                                    <span class="alert-station">📍 @alert.StationName</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="alert-actions">
+                            @if (!alert.IsRead)
+                            {
+                                <form asp-action="MarkRead" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@alert.Id" />
+                                    <button class="btn btn-sm btn-outline-success" type="submit" title="Mark this alert as read">Mark as read</button>
+                                </form>
+                            }
+                            <form asp-action="Delete" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@alert.Id" />
+                                <button class="btn btn-sm btn-outline-secondary" type="submit" title="Delete this alert" onclick="return confirm('Are you sure you want to delete this alert?');">Delete</button>
+                            </form>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+
+        <!-- Health Sensitive Groups Guidance -->
+        <section class="alert-health-groups-section mt-5">
+            <div class="health-groups-header">
+                <span class="eyebrow">Personalized Health Guidance</span>
+                <h2>Who's At Risk? AQI Suitability by Demographic</h2>
+                <p>Understanding AQI levels helps different groups make informed health decisions.</p>
+            </div>
+
+            <!-- AQI Suitability Chart -->
+            <div class="aqi-suitability-chart">
+                <div class="chart-header">
+                    <strong>Green = Safe</strong>
+                    <strong>Yellow = Use Caution</strong>
+                    <strong>Red = Avoid Outdoor Activity</strong>
+                </div>
+
+                <div class="suitability-grid">
+                    <!-- Row 1: Good AQI 0-50 -->
+                    <div class="aqi-level good">
+                        <div class="level-label">
+                            <strong>Good</strong>
+                            <span>0-50</span>
+                        </div>
+                        <div class="demographic-indicator children-indicator">👶 Safe</div>
+                        <div class="demographic-indicator healthy-indicator">👨 Safe</div>
+                        <div class="demographic-indicator elderly-indicator">👴 Safe</div>
+                        <div class="demographic-indicator medical-indicator">🏥 Safe</div>
+                    </div>
+
+                    <!-- Row 2: Satisfactory AQI 51-100 -->
+                    <div class="aqi-level satisfactory">
+                        <div class="level-label">
+                            <strong>Satisfactory</strong>
+                            <span>51-100</span>
+                        </div>
+                        <div class="demographic-indicator children-indicator">👶 Caution</div>
+                        <div class="demographic-indicator healthy-indicator">👨 Safe</div>
+                        <div class="demographic-indicator elderly-indicator">👴 Caution</div>
+                        <div class="demographic-indicator medical-indicator">🏥 Caution</div>
+                    </div>
+
+                    <!-- Row 3: Moderate AQI 101-200 -->
+                    <div class="aqi-level moderate">
+                        <div class="level-label">
+                            <strong>Moderate</strong>
+                            <span>101-200</span>
+                        </div>
+                        <div class="demographic-indicator children-indicator">👶 Risky</div>
+                        <div class="demographic-indicator healthy-indicator">👨 Caution</div>
+                        <div class="demographic-indicator elderly-indicator">👴 Risky</div>
+                        <div class="demographic-indicator medical-indicator">🏥 Risky</div>
+                    </div>
+
+                    <!-- Row 4: Poor AQI 201-300 -->
+                    <div class="aqi-level poor">
+                        <div class="level-label">
+                            <strong>Poor</strong>
+                            <span>201-300</span>
+                        </div>
+                        <div class="demographic-indicator children-indicator">👶 Avoid</div>
+                        <div class="demographic-indicator healthy-indicator">👨 Risky</div>
+                        <div class="demographic-indicator elderly-indicator">👴 Avoid</div>
+                        <div class="demographic-indicator medical-indicator">🏥 Avoid</div>
+                    </div>
+
+                    <!-- Row 5: Very Poor AQI 301-400 -->
+                    <div class="aqi-level very-poor">
+                        <div class="level-label">
+                            <strong>Very Poor</strong>
+                            <span>301-400</span>
+                        </div>
+                        <div class="demographic-indicator children-indicator">👶 Avoid</div>
+                        <div class="demographic-indicator healthy-indicator">👨 Avoid</div>
+                        <div class="demographic-indicator elderly-indicator">👴 Avoid</div>
+                        <div class="demographic-indicator medical-indicator">🏥 Avoid</div>
+                    </div>
+
+                    <!-- Row 6: Severe AQI 401+ -->
+                    <div class="aqi-level severe">
+                        <div class="level-label">
+                            <strong>Severe</strong>
+                            <span>401+</span>
+                        </div>
+                        <div class="demographic-indicator children-indicator">👶 Stay In</div>
+                        <div class="demographic-indicator healthy-indicator">👨 Stay In</div>
+                        <div class="demographic-indicator elderly-indicator">👴 Stay In</div>
+                        <div class="demographic-indicator medical-indicator">🏥 Stay In</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Environmental Impact Visuals -->
+            <div class="environmental-visuals-section mt-5 mb-5">
+                <div class="visuals-header">
+                    <span class="eyebrow">Understanding Air Pollution</span>
+                    <h3 class="section-heading">How Pollution Affects Our Environment</h3>
+                </div>
+
+                <div class="visual-cards-grid">
+                    <!-- Card 1: Industrial Pollution -->
+                    <div class="visual-card pollution-card">
+                        <div class="visual-image-container">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="environmental-icon">
+                                <rect width="200" height="200" fill="#f5f5f5"/>
+                                <circle cx="50" cy="60" r="18" fill="#555"/>
+                                <path d="M50 60 L50 20" stroke="#555" stroke-width="3"/>
+                                <circle cx="40" cy="18" r="4" fill="#888"/>
+                                <circle cx="50" cy="12" r="5" fill="#888"/>
+                                <circle cx="60" cy="16" r="4" fill="#888"/>
+                                <ellipse cx="40" cy="15" rx="5" ry="4" fill="#aaa" opacity="0.5"/>
+                                <ellipse cx="50" cy="8" rx="6" ry="5" fill="#aaa" opacity="0.6"/>
+                                <ellipse cx="60" cy="13" rx="5" ry="4" fill="#aaa" opacity="0.5"/>
+                                <rect x="30" y="80" width="40" height="60" fill="#666" rx="2"/>
+                                <rect x="35" y="70" width="8" height="10" fill="#444"/>
+                                <rect x="52" y="70" width="8" height="10" fill="#444"/>
+                                <text x="7" y="160" font-size="12" fill="#444" font-weight="bold">Industrial</text>
+                                <text x="15" y="175" font-size="11" fill="#666">Emissions</text>
+                            </svg>
+                        </div>
+                        <h4>Industrial Emissions</h4>
+                        <p>Factories and manufacturing facilities release vast amounts of gases and particulates that contribute to air pollution.</p>
+                    </div>
+
+                    <!-- Card 2: Vehicle Pollution -->
+                    <div class="visual-card pollution-card">
+                        <div class="visual-image-container">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="environmental-icon">
+                                <rect width="200" height="200" fill="#f5f5f5"/>
+                                <rect x="25" y="90" width="60" height="30" fill="#d32f2f" rx="4"/>
+                                <circle cx="38" cy="130" r="10" fill="#222"/>
+                                <circle cx="72" cy="130" r="10" fill="#222"/>
+                                <rect x="40" y="80" width="12" height="10" fill="#64b5f6"/>
+                                <path d="M48 90 L50 70 L52 70 L54 90" fill="#999" opacity="0.7"/>
+                                <circle cx="50" cy="65" r="2.5" fill="#bbb"/>
+                                <circle cx="54" cy="60" r="2" fill="#ccc"/>
+                                <circle cx="58" cy="55" r="1.5" fill="#ddd"/>
+                                <text x="10" y="160" font-size="12" fill="#444" font-weight="bold">Vehicle</text>
+                                <text x="20" y="175" font-size="11" fill="#666">Emissions</text>
+                            </svg>
+                        </div>
+                        <h4>Vehicle Emissions</h4>
+                        <p>Transportation is a major source of air pollution. Vehicles emit greenhouse gases and harmful pollutants daily.</p>
+                    </div>
+
+                    <!-- Card 3: Green Solution -->
+                    <div class="visual-card solution-card">
+                        <div class="visual-image-container">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="environmental-icon">
+                                <rect width="200" height="200" fill="#f5f5f5"/>
+                                <ellipse cx="80" cy="110" rx="35" ry="40" fill="#2ecc71"/>
+                                <ellipse cx="60" cy="85" rx="12" ry="20" fill="#27ae60"/>
+                                <ellipse cx="80" cy="70" rx="10" ry="22" fill="#27ae60"/>
+                                <ellipse cx="100" cy="85" rx="12" ry="20" fill="#27ae60"/>
+                                <path d="M80 110 L80 145" stroke="#8b7355" stroke-width="5" fill="none"/>
+                                <ellipse cx="80" cy="155" rx="12" ry="8" fill="#8b7355"/>
+                                <text x="2" y="165" font-size="12" fill="#444" font-weight="bold">Clean Energy</text>
+                                <text x="12" y="180" font-size="11" fill="#666">Solutions</text>
+                            </svg>
+                        </div>
+                        <h4>Sustainable Solutions</h4>
+                        <p>Transitioning to renewable energy and green practices helps reduce air pollution and protect public health.</p>
+                    </div>
+                </div>
+            </div>
+
+                <div class="chart-legend">
+                    <div class="legend-item">
+                        <span class="legend-icon">👶</span>
+                        <span>Children (Most Vulnerable)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-icon">👨</span>
+                        <span>Healthy Adults (Moderate Risk)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-icon">👴</span>
+                        <span>Elderly (High Risk)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-icon">🏥</span>
+                        <span>Pre-existing Conditions (Very High Risk)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="health-groups-grid">
+                <!-- Children Card -->
+                <article class="health-group-card children-group">
+                    <div class="group-icon">👶</div>
+                    <h3>Children (0-12 years)</h3>
+                    <div class="group-content">
+                        <div class="aqi-threshold-item">
+                            <span class="aqi-badge good">AQI 0-50</span>
+                            <strong>Safe</strong>
+                            <p>Children can engage in all outdoor activities. No restrictions needed.</p>
+                        </div>
+                        <div class="aqi-threshold-item">
+                            <span class="aqi-badge satisfactory">AQI 51-100</span>
+                            <strong>Caution</strong>
+                            <p>Limit strenuous outdoor activities. Take regular breaks during play.</p>
+                        </div>
+                        <div class="aqi-threshold-item">
+                            <span class="aqi-badge moderate">AQI 101-200</span>
+                            <strong>High Risk</strong>
+                            <p>Keep children indoors. Encourage indoor play and activities.</p>
+                        </div>
+                        <div class="aqi-threshold-item">
+                            <span class="aqi-badge poor">AQI > 200</span>
+                            <strong>Very High Risk</strong>
+                            <p>Keep children indoors. Use N95 mask if outdoor travel necessary. Seek medical help if respiratory symptoms develop.</p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Teenagers/Young Adults Card -->
+                <article class="health-group-card healthy-adults-group">
+                    <div class="group-icon">👨</div>
+                    <h3>Healthy Adults (13-65 years)</h3>
+                    <div class="group-content">
+                        <div class="aqi-threshold-item">
+                            <span class="aqi-badge good">AQI 0-50</span>
+                            <strong>Safe</strong>
+                            <p>All outdoor activities and exercise are safe. Enjoy outdoor activities normally.</p>
+                        </div>
+                        <div class="aqi-threshold-item">
+                            <span class="aqi-badge satisfactory">AQI 51-100</span>
+                            <strong>Acceptable</strong>
+                            <p>Most activities safe. Take breaks during intense exercise.</p>
+                        </div>
+                        <div class="aqi-threshold-item">
+                            <span class="aqi-badge moderate">AQI 101-200</span>
+                            <strong>Caution</strong>
+                            <p>Reduce outdoor exertion. Consider masking indoors with good ventilation.</p>
+                        </div>
+                        <div class="aqi-threshold-item">
+                            <span class="aqi-badge poor">AQI > 200</span>
+                            <strong>Avoid Outdoors</strong>
+                            <p>Stay indoors when possible. Use N95 mask if outdoor travel is necessary.</p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Elderly Card -->
+                <article class="health-group-card elderly-group">
+                    <div class="group-icon">👴</div>
+                    <h3>Elderly (65+ years)</h3>
+                    <div class="group-content">
+                        <div class="aqi-threshold-item">
+                            <span class="aqi-badge good">AQI 0-50</span>
+                            <strong>Safe</strong>
+                            <p>Outdoor activities and exercise are safe and beneficial.</p>
+                        </div>
+                        <div class="aqi-threshold-item">
+                            <span class="aqi-badge satisfactory">AQI 51-100</span>
+                            <strong>Moderate Caution</strong>
+                            <p>Limit strenuous activities. Take breaks and stay hydrated.</p>
+                        </div>
+                        <div class="aqi-threshold-item">
+                            <span class="aqi-badge moderate">AQI 101-200</span>
+                            <strong>High Risk</strong>
+                            <p>Avoid outdoor exertion. Stay indoors with good air circulation. Wear N95 mask if outdoor travel is necessary.</p>
+                        </div>
+                        <div class="aqi-threshold-item">
+                            <span class="aqi-badge poor">AQI > 200</span>
+                            <strong>Very High Risk</strong>
+                            <p>Remain indoors. Use air purifier or close all windows. Take prescribed medications regularly. Contact doctor if experiencing symptoms.</p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Health Conditions Card -->
+                <article class="health-group-card medical-conditions-group">
+                    <div class="group-icon">🏥</div>
+                    <h3>People with Medical Conditions</h3>
+                    <div class="group-content">
+                        <div class="condition-item">
+                            <strong>Asthma:</strong>
+                            <span class="badge moderate">Avoid AQI > 100</span>
+                            <p>Use inhaler before going outdoors. Have rescue medication readily available.</p>
+                        </div>
+                        <div class="condition-item">
+                            <strong>Heart Disease / High BP:</strong>
+                            <span class="badge satisfactory">Avoid AQI > 75</span>
+                            <p>Monitor blood pressure regularly. Reduce physical exertion on high AQI days.</p>
+                        </div>
+                        <div class="condition-item">
+                            <strong>COPD / Emphysema:</strong>
+                            <span class="badge good">Avoid AQI > 50</span>
+                            <p>Always have oxygen and rescue inhaler available. Consider portable purifier.</p>
+                        </div>
+                        <div class="condition-item">
+                            <strong>Diabetes:</strong>
+                            <span class="badge moderate">Monitor at AQI > 100</span>
+                            <p>Air pollution can affect blood sugar levels. Monitor readings closely.</p>
+                        </div>
+                        <div class="condition-item">
+                            <strong>Pregnancy:</strong>
+                            <span class="badge satisfactory">Avoid AQI > 100</span>
+                            <p>High exposure harmful to fetus. Plan outdoor activities on better air days.</p>
+                        </div>
+                        <div class="condition-item">
+                            <strong>Weakened Immune System:</strong>
+                            <span class="badge good">Avoid AQI > 75</span>
+                            <p>Air pollution increases infection risk. Wear N95 mask outdoors.</p>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Air Quality Impact Table -->
+        <section class="alert-impact-section mt-5">
+            <h2 class="section-heading">Health Impacts by Pollutant</h2>
+            <div class="impact-table">
+                <div class="impact-table-header">
+                    <span class="col-pollutant">Pollutant</span>
+                    <span class="col-sources">Common Sources</span>
+                    <span class="col-effects">Health Effects</span>
+                    <span class="col-threshold">Danger Threshold</span>
+                </div>
+
+                <div class="impact-row">
+                    <span class="col-pollutant"><strong>PM2.5</strong> (Fine Particulates)</span>
+                    <span class="col-sources">Vehicle exhaust, factories, construction</span>
+                    <span class="col-effects">Respiratory disease, lung cancer, heart disease, asthma</span>
+                    <span class="col-threshold"><span class="badge poor">&gt; 35 µg/m³</span></span>
+                </div>
+
+                <div class="impact-row">
+                    <span class="col-pollutant"><strong>PM10</strong> (Coarse Particulates)</span>
+                    <span class="col-sources">Dust storms, construction, vehicle wear</span>
+                    <span class="col-effects">Respiratory irritation, bronchitis, decreased lung function</span>
+                    <span class="col-threshold"><span class="badge moderate">&gt; 150 µg/m³</span></span>
+                </div>
+
+                <div class="impact-row">
+                    <span class="col-pollutant"><strong>NO₂</strong> (Nitrogen Dioxide)</span>
+                    <span class="col-sources">Vehicle emissions, power plants, heaters</span>
+                    <span class="col-effects">Airway inflammation, reduced lung immunity, asthma worsening</span>
+                    <span class="col-threshold"><span class="badge moderate">&gt; 100 µg/m³</span></span>
+                </div>
+
+                <div class="impact-row">
+                    <span class="col-pollutant"><strong>SO₂</strong> (Sulfur Dioxide)</span>
+                    <span class="col-sources">Coal burning, oil refining, industrial processes</span>
+                    <span class="col-effects">Bronchial hyperreactivity, respiratory disease, eye irritation</span>
+                    <span class="col-threshold"><span class="badge moderate">&gt; 125 µg/m³</span></span>
+                </div>
+
+                <div class="impact-row">
+                    <span class="col-pollutant"><strong>CO</strong> (Carbon Monoxide)</span>
+                    <span class="col-sources">Vehicle and industrial emissions, incomplete combustion</span>
+                    <span class="col-effects">Reduced oxygen delivery, cardiac stress, fatigue, dizziness</span>
+                    <span class="col-threshold"><span class="badge poor">&gt; 10 mg/m³</span></span>
+                </div>
+
+                <div class="impact-row">
+                    <span class="col-pollutant"><strong>O₃</strong> (Ozone)</span>
+                    <span class="col-sources">Formed from NOx and VOCs in sunlight</span>
+                    <span class="col-effects">Respiratory damage, decreased lung function, asthma attacks</span>
+                    <span class="col-threshold"><span class="badge moderate">&gt; 100 µg/m³</span></span>
+                </div>
+
+                <div class="impact-row">
+                    <span class="col-pollutant"><strong>NH₃</strong> (Ammonia)</span>
+                    <span class="col-sources">Agricultural operations, industrial processes</span>
+                    <span class="col-effects">Eye-nose-throat irritation, respiratory issues in sensitive groups</span>
+                    <span class="col-threshold"><span class="badge satisfactory">&gt; 400 µg/m³</span></span>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>

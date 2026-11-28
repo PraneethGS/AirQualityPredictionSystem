@@ -1,0 +1,394 @@
+/* Dashboard Animations and Visual Effects */
+
+/* Stagger animation for cards loading */
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
+    }
+}
+
+@keyframes glow {
+    0%, 100% {
+        box-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+    }
+    50% {
+        box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+    }
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -1000px 0;
+    }
+    100% {
+        background-position: 1000px 0;
+    }
+}
+
+@keyframes bounceIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    50% {
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Card animations */
+.monitoring-card {
+    animation: slideInUp 0.6s ease-out forwards;
+    opacity: 0;
+}
+
+.monitoring-card:nth-child(1) { animation-delay: 0.05s; }
+.monitoring-card:nth-child(2) { animation-delay: 0.1s; }
+.monitoring-card:nth-child(3) { animation-delay: 0.15s; }
+.monitoring-card:nth-child(4) { animation-delay: 0.2s; }
+.monitoring-card:nth-child(5) { animation-delay: 0.25s; }
+.monitoring-card:nth-child(6) { animation-delay: 0.3s; }
+.monitoring-card:nth-child(n+7) { animation-delay: 0.35s; }
+
+/* Enhanced hover effects */
+.monitoring-card {
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.monitoring-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 
+        0 20px 40px rgba(0, 0, 0, 0.2),
+        0 0 40px rgba(255, 255, 255, 0.1);
+}
+
+/* Add shimmer effect on hover */
+.monitoring-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.2),
+        transparent
+    );
+    transition: left 0.5s;
+    pointer-events: none;
+    border-radius: 16px;
+}
+
+.monitoring-card:hover::before {
+    left: 100%;
+}
+
+/* Dashboard intro animation */
+.dashboard-intro {
+    animation: slideInLeft 0.8s ease-out;
+}
+
+.dashboard-intro h1 {
+    animation: slideInUp 0.8s ease-out 0.1s both;
+}
+
+.dashboard-intro p {
+    animation: slideInUp 0.8s ease-out 0.2s both;
+}
+
+/* Summary strip animation */
+.dashboard-summary-strip {
+    animation: slideInUp 0.8s ease-out 0.3s both;
+}
+
+.dashboard-summary-strip > div {
+    animation: bounceIn 0.8s ease-out forwards;
+}
+
+.dashboard-summary-strip > div:nth-child(1) { animation-delay: 0.4s; }
+.dashboard-summary-strip > div:nth-child(2) { animation-delay: 0.45s; }
+.dashboard-summary-strip > div:nth-child(3) { animation-delay: 0.5s; }
+.dashboard-summary-strip > div:nth-child(4) { animation-delay: 0.55s; }
+
+/* AQI Overview animation */
+.aqi-overview {
+    animation: fadeIn 0.8s ease-out 0.4s both;
+}
+
+.aqi-overview-main {
+    animation: slideInUp 0.8s ease-out 0.45s both;
+}
+
+.aqi-overview-item {
+    animation: slideInUp 0.8s ease-out forwards;
+}
+
+.aqi-overview-item:nth-child(1) { animation-delay: 0.5s; }
+.aqi-overview-item:nth-child(2) { animation-delay: 0.55s; }
+.aqi-overview-item:nth-child(3) { animation-delay: 0.6s; }
+.aqi-overview-item:nth-child(4) { animation-delay: 0.65s; }
+
+/* Dashboard panels animation */
+.dashboard-panel {
+    animation: slideInUp 0.8s ease-out 0.5s both;
+}
+
+.dashboard-map-panel {
+    animation-delay: 0.55s;
+}
+
+.forecast-panel {
+    animation-delay: 0.6s;
+}
+
+.monitoring-panel {
+    animation-delay: 0.65s;
+}
+
+/* Reading values pulse effect on update */
+.monitoring-readings strong {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+.monitoring-weather strong {
+    animation: pulse 2.5s ease-in-out infinite;
+}
+
+/* Weather icon animation */
+.monitoring-weather strong::before {
+    display: inline-block;
+    animation: spin 3s linear infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Station name text animation on card hover */
+.monitoring-card-heading h3 {
+    transition: all 0.3s ease;
+}
+
+.monitoring-card:hover .monitoring-card-heading h3 {
+    letter-spacing: 0.05em;
+    transform: translateX(2px);
+}
+
+/* Badge animation */
+.aqi-category {
+    animation: bounceIn 0.6s ease-out 0.3s both;
+}
+
+/* Empty state fade in */
+.dashboard-empty-state {
+    animation: fadeIn 0.8s ease-out;
+}
+
+.dashboard-empty-icon {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+/* Responsive animation adjustments */
+@media (max-width: 768px) {
+    .monitoring-card {
+        animation-delay: 0.05s;
+    }
+
+    .monitoring-card:nth-child(n+2) {
+        animation-delay: 0.1s;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Smooth color transitions for category changes */
+.monitoring-card {
+    transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+/* Data loading skeleton animation */
+.skeleton-loading {
+    animation: shimmer 2s infinite;
+    background: linear-gradient(
+        90deg,
+        #f0f0f0 25%,
+        #e0e0e0 50%,
+        #f0f0f0 75%
+    );
+    background-size: 1000px 100%;
+}
+
+/* Focus states for accessibility */
+.monitoring-card:focus-within {
+    outline: 3px solid #667eea;
+    outline-offset: 2px;
+}
+
+/* Button and interactive element animations */
+.secondary-action,
+.action-button {
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.secondary-action:hover,
+.action-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+}
+
+.secondary-action:active,
+.action-button:active {
+    transform: translateY(0);
+}
+
+/* Ripple effect for buttons */
+.secondary-action::after,
+.action-button::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+    pointer-events: none;
+}
+
+.secondary-action:active::after,
+.action-button:active::after {
+    width: 300px;
+    height: 300px;
+}
+
+/* Alert/Status message animations */
+.alert {
+    animation: slideInUp 0.4s ease-out;
+}
+
+.alert-success {
+    animation: slideInUp 0.4s ease-out, glow 2s ease-in-out infinite;
+}
+
+/* Loading spinner animation */
+.spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+/* Tooltip animations */
+.tooltip {
+    animation: slideInUp 0.3s ease-out;
+    opacity: 0;
+    animation-fill-mode: forwards;
+    pointer-events: none;
+}
+
+.tooltip.show {
+    animation: slideInUp 0.3s ease-out forwards;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Transition for theme/color changes */
+body {
+    transition: background-color 0.5s ease;
+}
+
+/* Smooth scroll behavior */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Card content stagger animation */
+.monitoring-card-heading,
+.monitoring-readings,
+.station-pollutant-line,
+.monitoring-weather,
+.monitoring-updated {
+    animation: fadeIn 0.6s ease-out forwards;
+    opacity: 0;
+}
+
+.monitoring-card-heading { animation-delay: 0.1s; }
+.monitoring-readings { animation-delay: 0.15s; }
+.station-pollutant-line { animation-delay: 0.2s; }
+.monitoring-weather { animation-delay: 0.25s; }
+.monitoring-updated { animation-delay: 0.3s; }
+
+/* Grid layout animation */
+.monitoring-grid {
+    animation: fadeIn 0.4s ease-out;
+}
+
+/* Text gradient animation effect */
+@keyframes textGlow {
+    0%, 100% {
+        text-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+    }
+    50% {
+        text-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+    }
+}
+
+.dashboard-intro h1 {
+    animation: textGlow 3s ease-in-out infinite;
+}

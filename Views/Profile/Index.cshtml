@@ -1,0 +1,98 @@
+@model AirQualityPredictionSystem.ViewModels.ProfileViewModel
+@{
+    ViewData["Title"] = "Profile";
+}
+
+<div class="page-wrap profile-page">
+    <div class="container-xl">
+        <section class="profile-hero">
+            <div><p class="eyebrow">Your personal air workspace</p><h1 class="section-heading mb-2">User Profile</h1><p class="section-copy mb-3">Manage your account, personalize air-quality alerts, and keep your health preferences ready for smarter decisions.</p><span class="pill-label">Cleaner air. Healthier you. A better tomorrow.</span></div>
+            <div class="profile-avatar-card">
+                @if (!string.IsNullOrWhiteSpace(Model.ProfileImagePath))
+                {
+                    <img src="@Model.ProfileImagePath" alt="Profile" class="profile-avatar-image" loading="lazy" />
+                }
+                else
+                {
+                    <div class="profile-avatar">@(string.IsNullOrWhiteSpace(Model.FullName) ? "U" : Model.FullName[..1].ToUpperInvariant())</div>
+                }
+                <div><strong>@(string.IsNullOrWhiteSpace(Model.FullName) ? "Your profile" : Model.FullName)</strong><small>Personal profile</small></div>
+            </div>
+        </section>
+
+        @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+        {
+            <div class="alert alert-success mt-4" role="status">@Model.StatusMessage</div>
+        }
+
+        <div class="profile-stat-grid mt-4 mb-4">
+            <div class="profile-stat"><span class="profile-stat-icon blue">◻</span><div><small>MEMBER SINCE</small><strong>@Model.MemberSince.ToLocalTime().ToString("MMMM d, yyyy")</strong><em>Account active</em></div></div>
+            <div class="profile-stat"><span class="profile-stat-icon green">∞</span><div><small>SAVED SEARCHES</small><strong>@Model.SavedSearchCount</strong><em>Route history entries</em></div></div>
+            <div class="profile-stat"><span class="profile-stat-icon purple">♢</span><div><small>SAFETY LIMIT</small><strong>AQI @Model.AlertThreshold</strong><em>Personal threshold</em></div></div>
+            <div class="profile-stat"><span class="profile-stat-icon amber">♧</span><div><small>ALERTS</small><strong>@Model.UnreadAlertCount unread</strong><em>@Model.AlertCount total alerts</em></div></div>
+        </div>
+
+        <form asp-action="Save" method="post">
+            <div class="row g-4">
+                <div class="col-12 col-lg-6">
+                    <section class="dashboard-panel profile-form-panel h-100">
+                        <div class="profile-panel-heading"><span class="feature-icon">👤</span><div><h2 class="h4 mb-1">Account details</h2><p class="text-muted mb-0">Update your personal information and account details.</p></div></div>
+                        <div class="profile-progress"><span></span></div>
+                        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+                        <!-- Profile Image Upload -->
+                        <div class="mb-3 profile-image-upload-section">
+                            <label class="form-label" style="font-weight: 600;">Profile Picture</label>
+                            <div class="profile-image-preview-container">
+                                @if (!string.IsNullOrWhiteSpace(Model.ProfileImagePath))
+                                {
+                                    <img id="profileImagePreview" src="@Model.ProfileImagePath" alt="Profile preview" class="profile-image-preview" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <div id="profileImagePreview" class="profile-image-placeholder">
+                                        <span>📷</span>
+                                        <p>No image uploaded</p>
+                                    </div>
+                                }
+                            </div>
+                            <div class="profile-image-input-wrapper mt-2">
+                                <label for="profileImageInput" class="btn btn-outline-primary btn-sm">Choose Image</label>
+                                <input type="file" id="profileImageInput" class="d-none" accept="image/*" onchange="previewProfileImage(event)" />
+                                <input type="hidden" name="ProfileImagePath" id="profileImagePathInput" value="@Model.ProfileImagePath" />
+                                <small class="d-block mt-2 text-muted">JPG, PNG or GIF (Max 5MB)</small>
+                            </div>
+                        </div>
+
+                        <div class="row"><div class="col-md-6 mb-3"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName" class="text-danger"></span></div><div class="col-md-6 mb-3"><label asp-for="City" class="form-label"></label><input asp-for="City" class="form-control" /></div></div>
+                        <div class="mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" readonly /><div class="form-text">Email changes require a separate confirmation workflow.</div></div>
+                        <div class="row"><div class="col-md-6 mb-3"><label asp-for="State" class="form-label"></label><input asp-for="State" class="form-control" /></div><div class="col-md-6 mb-3"><label asp-for="Country" class="form-label"></label><input asp-for="Country" class="form-control" /></div></div>
+                    </section>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <section class="dashboard-panel profile-form-panel h-100"><div class="profile-panel-heading"><span class="feature-icon green-icon">♡</span><div><h2 class="h4 mb-1">Health & AQI preferences</h2><p class="text-muted mb-0">Tune your personal safety threshold for future warnings.</p></div></div><div class="mb-3"><label asp-for="PreferredLocation" class="form-label"></label><input asp-for="PreferredLocation" class="form-control" /><span asp-validation-for="PreferredLocation" class="text-danger"></span></div><div class="mb-3"><label asp-for="AlertThreshold" class="form-label"></label><input asp-for="AlertThreshold" class="form-range" type="range" min="0" max="500" step="1" oninput="this.form.querySelector('#thresholdValue').textContent = this.value" /><div class="preference-range-label"><span>AQI 0</span><strong id="thresholdValue">@Model.AlertThreshold</strong><span>AQI 500</span></div><span asp-validation-for="AlertThreshold" class="text-danger"></span></div><div class="row"><div class="col-md-6 mb-3"><label asp-for="PM25AlertThreshold" class="form-label"></label><input asp-for="PM25AlertThreshold" class="form-control" step="any" placeholder="Optional" /></div><div class="col-md-6 mb-3"><label asp-for="PM10AlertThreshold" class="form-label"></label><input asp-for="PM10AlertThreshold" class="form-control" step="any" placeholder="Optional" /></div></div><div class="mb-3"><label asp-for="HealthSensitivity" class="form-label"></label><select asp-for="HealthSensitivity" class="form-select"><option value="0">General public</option><option value="3">Sensitive individual</option><option value="6">High sensitivity</option><option value="10">Very high sensitivity</option></select><span asp-validation-for="HealthSensitivity" class="text-danger"></span></div><div class="row"><div class="col-md-6 mb-3"><label asp-for="AlertFrequency" class="form-label"></label><select asp-for="AlertFrequency" class="form-select"><option value="Immediate">Immediate</option><option value="Daily">Daily summary</option><option value="Weekly">Weekly summary</option></select></div><div class="col-md-6 mb-3 form-check profile-notification-check"><input asp-for="EnableNotifications" class="form-check-input" /><label asp-for="EnableNotifications" class="form-check-label"></label></div></div><div class="row"><div class="col-6 mb-3"><label asp-for="Latitude" class="form-label"></label><input asp-for="Latitude" class="form-control" step="any" /></div><div class="col-6 mb-3"><label asp-for="Longitude" class="form-label"></label><input asp-for="Longitude" class="form-control" step="any" /></div></div><button class="primary-action" type="submit">Save profile changes <span>→</span></button></section>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts { 
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function previewProfileImage(event) {
+            const file = event.target.files[0];
+            const preview = document.getElementById('profileImagePreview');
+            const pathInput = document.getElementById('profileImagePathInput');
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.innerHTML = `<img src="${e.target.result}" alt="Profile preview" class="profile-image-preview" />`;
+                    pathInput.value = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+    </script>
+}

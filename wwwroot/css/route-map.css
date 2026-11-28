@@ -1,0 +1,793 @@
+/* Route Planning Map Styles - Split Screen Layout */
+
+/* Main wrapper for split-screen layout */
+.route-split-wrapper {
+    display: flex;
+    height: calc(100vh - 80px); /* Account for navbar */
+    width: 100%;
+    background: #f8f9fa;
+    position: fixed;
+    top: 80px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* Left Sidebar */
+.route-sidebar {
+    width: 30%;
+    background: white;
+    border-right: 1px solid #e0e6eb;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.05);
+}
+
+.route-sidebar-content {
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.route-sidebar-header {
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #e0e6eb;
+}
+
+.sidebar-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #e3f2fd;
+    color: #1976d2;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
+
+.sidebar-badge span {
+    font-size: 1.2rem;
+}
+
+.sidebar-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #071b2a;
+    margin: 0.5rem 0 0.25rem 0;
+    line-height: 1.3;
+}
+
+.sidebar-subtitle {
+    font-size: 0.9rem;
+    color: #7f8c8d;
+    margin: 0;
+}
+
+/* Form sections */
+.route-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.section-label {
+    font-weight: 600;
+    color: #071b2a;
+    font-size: 0.95rem;
+    margin: 0;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.form-label.small {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #466472;
+}
+
+.form-select {
+    padding: 0.6rem 0.8rem;
+    border: 1px solid #dcebed;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    background-color: white;
+    cursor: pointer;
+}
+
+.form-select:focus {
+    border-color: #1976d2;
+    box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
+}
+
+/* Travel mode buttons */
+.travel-mode-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+}
+
+.mode-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.6rem 0.4rem;
+    border: 2px solid #dcebed;
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.85rem;
+}
+
+.mode-btn input {
+    display: none;
+}
+
+.mode-btn span {
+    font-weight: 500;
+    color: #466472;
+}
+
+.mode-btn input:checked + span {
+    color: #1976d2;
+    font-weight: 700;
+}
+
+.mode-btn:has(input:checked) {
+    border-color: #1976d2;
+    background: #e3f2fd;
+}
+
+/* Station info panel */
+.station-info-panel {
+    padding: 1rem;
+    background: #f5f7fa;
+    border-radius: 8px;
+    border-left: 4px solid #1976d2;
+}
+
+.info-section {
+    margin-bottom: 1rem;
+}
+
+.info-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #071b2a;
+    margin: 0 0 0.75rem 0;
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid #e0e6eb;
+    font-size: 0.85rem;
+}
+
+.info-label {
+    font-weight: 600;
+    color: #466472;
+}
+
+.info-value {
+    color: #071b2a;
+    font-weight: 500;
+}
+
+/* AQI Info Section */
+.aqi-info-section {
+    margin-top: 1rem;
+}
+
+.aqi-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 1rem;
+    border-radius: 8px;
+    text-align: center;
+    margin-top: 0.5rem;
+}
+
+.aqi-value {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.aqi-category {
+    font-size: 0.85rem;
+    margin-top: 0.25rem;
+    opacity: 0.9;
+}
+
+/* Pollutants Grid */
+.pollutants-section {
+    margin-top: 1rem;
+}
+
+.pollutants-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+}
+
+.pollutant-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.75rem;
+    background: white;
+    border: 1px solid #dcebed;
+    border-radius: 6px;
+    text-align: center;
+}
+
+.pollutant-name {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #466472;
+    margin-bottom: 0.25rem;
+}
+
+.pollutant-value {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #071b2a;
+}
+
+/* Route legend */
+.route-legend {
+    padding-top: 1rem;
+    border-top: 1px solid #e0e6eb;
+}
+
+.legend-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #071b2a;
+    margin: 0 0 0.75rem 0;
+}
+
+.legend-items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.legend-items div {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: #466472;
+}
+
+.legend-dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.legend-dot.green {
+    background: #2ecc71;
+}
+
+.legend-dot.yellow {
+    background: #f1c40f;
+}
+
+.legend-dot.orange {
+    background: #e67e22;
+}
+
+.legend-dot.red {
+    background: #e74c3c;
+}
+
+.legend-dot.purple {
+    background: #9b59b6;
+}
+
+/* Right Map Section */
+.route-main-map {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+}
+
+#routeMap {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0;
+    z-index: 1;
+}
+
+/* Route marker styles */
+.route-marker-pin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s ease, filter 0.2s ease;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+}
+
+.route-marker-pin:hover {
+    transform: scale(1.2) translateY(-5px);
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+}
+
+.route-marker-pin svg {
+    width: 100%;
+    height: 100%;
+}
+
+.route-marker-source,
+.route-marker-destination {
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.route-marker-source:hover,
+.route-marker-destination:hover {
+    transform: scale(1.15);
+}
+
+/* Route map panel */
+.route-map-panel {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+}
+
+.route-map-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.route-map-content .dashboard-panel-icon {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    width: fit-content;
+}
+
+.route-map-content h2 {
+    margin: 0;
+    color: #071b2a;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.route-map-content p {
+    margin: 0;
+    color: #7f8c8d;
+    font-size: 14px;
+}
+
+/* Route map status indicator */
+.route-map-status {
+    padding: 12px 16px;
+    background: linear-gradient(135deg, #ecf0f1 0%, #f5f6f7 100%);
+    border-left: 4px solid #3498db;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #071b2a;
+    transition: all 0.3s ease;
+}
+
+.route-map-status span {
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+/* Route Station Group Styles */
+.route-station-group {
+    background: #f0f7ff;
+    padding: 1rem;
+    border-radius: 0.7rem;
+    border: 1px solid #d0e8f2;
+}
+
+.route-station-group .form-label {
+    color: #333;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    display: block;
+}
+
+.station-selectors {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.station-selector {
+    display: flex;
+    flex-direction: column;
+}
+
+.station-selector .form-label {
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: #555;
+}
+
+.station-selector .form-select {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+    border: 1px solid #cbd5e0;
+    border-radius: 0.5rem;
+    background-color: white;
+    color: #333;
+    min-height: 38px;
+}
+
+.station-selector .form-select:focus {
+    border-color: #4299e1;
+    box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
+    outline: none;
+}
+
+.station-selector .form-select option {
+    padding: 0.5rem;
+    color: #333;
+}
+
+/* Route Divider */
+.route-divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1rem 0;
+}
+
+.route-divider::before,
+.route-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #d0d5dd, transparent);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .station-selectors {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+}
+
+.route-map-status strong {
+    display: block;
+    color: #071b2a;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.route-map-status small {
+    display: block;
+    color: #7f8c8d;
+    font-size: 12px;
+}
+
+.route-map-status.ready {
+    background: linear-gradient(135deg, #d5f4e6 0%, #c8f0e0 100%);
+    border-left-color: #1abc9c;
+}
+
+.route-map-status.ready strong {
+    color: #16a085;
+}
+
+/* Route legend */
+.route-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 12px 16px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-top: 12px;
+}
+
+.route-legend span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #071b2a;
+}
+
+.legend-dot {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.legend-dot.teal {
+    background-color: #1abc9c;
+    border: 2px solid #16a085;
+}
+
+.legend-dot.red {
+    background-color: #e74c3c;
+    border: 2px solid #c0392b;
+}
+
+.legend-dot.blue {
+    background-color: #3498db;
+    border: 2px solid #2980b9;
+}
+
+/* Route station popup */
+.route-station-popup .leaflet-popup-content-wrapper {
+    border-radius: 8px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25);
+}
+
+.route-station-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.route-station-actions .btn {
+    flex: 1;
+    padding: 6px 12px;
+    font-size: 12px;
+    border-radius: 4px;
+}
+
+/* Station selects styling */
+.route-station-selects {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.route-station-selects select {
+    padding: 10px 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    transition: all 0.3s ease;
+}
+
+.route-station-selects select:hover {
+    border-color: #3498db;
+}
+
+.route-station-selects select:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+/* Leaflet overrides */
+.leaflet-control-container .leaflet-top {
+    top: 80px;
+}
+
+.leaflet-control {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    border-radius: 4px;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+    #routeMap {
+        height: 400px;
+    }
+
+    .route-station-selects {
+        grid-template-columns: 1fr;
+    }
+
+    .route-legend {
+        gap: 8px;
+        flex-direction: column;
+    }
+
+    .route-map-panel {
+        padding: 16px;
+    }
+}
+
+@media (max-width: 576px) {
+    #routeMap {
+        height: 300px;
+    }
+
+    .route-marker-pin {
+        transform: scale(0.85);
+    }
+
+    .route-map-status {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .route-station-actions {
+        flex-direction: column;
+    }
+
+    .route-station-actions .btn {
+        width: 100%;
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .route-split-wrapper {
+        height: calc(100vh - 60px);
+        top: 60px;
+    }
+
+    .route-sidebar {
+        width: 35%;
+    }
+
+    .route-sidebar-content {
+        padding: 1.5rem 1rem;
+    }
+
+    .sidebar-title {
+        font-size: 1.3rem;
+    }
+
+    .pollutants-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .travel-mode-buttons {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.4rem;
+    }
+}
+
+@media (max-width: 768px) {
+    /* Stack layout on tablet */
+    .route-split-wrapper {
+        flex-direction: column;
+        height: auto;
+        position: static;
+        top: auto;
+    }
+
+    .route-sidebar {
+        width: 100%;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid #e0e6eb;
+        max-height: 50vh;
+    }
+
+    .route-main-map {
+        width: 100%;
+        height: 50vh;
+        min-height: 300px;
+    }
+
+    #routeMap {
+        height: 100%;
+    }
+
+    .route-sidebar-content {
+        padding: 1.5rem 1.25rem;
+    }
+
+    .sidebar-title {
+        font-size: 1.2rem;
+    }
+
+    .pollutants-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.5rem;
+    }
+
+    .travel-mode-buttons {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .legend-items {
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 480px) {
+    /* Full stack on mobile */
+    .route-sidebar {
+        max-height: 60vh;
+    }
+
+    .route-main-map {
+        height: 40vh;
+    }
+
+    .route-sidebar-content {
+        padding: 1.25rem 1rem;
+        gap: 1rem;
+    }
+
+    .sidebar-title {
+        font-size: 1.1rem;
+    }
+
+    .sidebar-subtitle {
+        font-size: 0.85rem;
+    }
+
+    .form-section {
+        gap: 0.5rem;
+    }
+
+    .section-label {
+        font-size: 0.9rem;
+    }
+
+    .pollutants-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.4rem;
+    }
+
+    .pollutant-item {
+        padding: 0.5rem;
+    }
+
+    .aqi-value {
+        font-size: 1.5rem;
+    }
+
+    .primary-action {
+        padding: 0.6rem 1rem;
+        font-size: 0.9rem;
+    }
+
+    travel-mode-buttons {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.3rem;
+    }
+
+    .mode-btn {
+        padding: 0.5rem 0.3rem;
+        font-size: 0.8rem;
+    }
+}

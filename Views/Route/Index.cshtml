@@ -1,0 +1,207 @@
+@model AirQualityPredictionSystem.ViewModels.RoutePageViewModel
+@{
+    ViewData["Title"] = "Smarter routes";
+}
+
+<div class="route-split-wrapper">
+    <!-- Left Sidebar -->
+    <aside class="route-sidebar">
+        <div class="route-sidebar-content">
+            <!-- Header -->
+            <div class="route-sidebar-header">
+                <div class="sidebar-badge">
+                    <span>🌍</span><strong>Route Planner</strong>
+                </div>
+                <h2 class="sidebar-title">Your route, made healthier</h2>
+                <p class="sidebar-subtitle">Select starting and destination stations to explore healthier routes.</p>
+
+                @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+                {
+                    <div class="alert alert-info" role="status">@Model.StatusMessage</div>
+                }
+            </div>
+
+            <!-- Route Planning Form -->
+            <form asp-action="Plan" method="post" id="routePlanForm" class="route-form">
+                <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+                <!-- Station Selection -->
+                <div class="form-section">
+                    <label class="section-label">Quick select from monitoring stations</label>
+                    <div class="form-group">
+                        <label class="form-label small">Starting Station</label>
+                        <select asp-for="SourceStationId" class="form-select route-station-select" data-location-role="source">
+                            <option value="">Choose a station...</option>
+                            @foreach (var station in Model.Stations)
+                            {
+                                <option value="@station.Id" data-latitude="@station.Latitude" data-longitude="@station.Longitude" data-name="@station.StationName">@station.StationName — @(station.Area ?? station.City)</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label small">Destination Station</label>
+                        <select asp-for="DestinationStationId" class="form-select route-station-select" data-location-role="destination">
+                            <option value="">Choose a station...</option>
+                            @foreach (var station in Model.Stations)
+                            {
+                                <option value="@station.Id" data-latitude="@station.Latitude" data-longitude="@station.Longitude" data-name="@station.StationName">@station.StationName — @(station.Area ?? station.City)</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Travel Mode -->
+                <div class="form-section">
+                    <label class="section-label">Travel mode</label>
+                    <div class="travel-mode-buttons">
+                        <label class="mode-btn"><input type="radio" name="travelMode" value="walk" checked /><span>🚶 Walk</span></label>
+                        <label class="mode-btn"><input type="radio" name="travelMode" value="cycle" /><span>🚴 Cycle</span></label>
+                        <label class="mode-btn"><input type="radio" name="travelMode" value="drive" /><span>🚗 Drive</span></label>
+                    </div>
+                </div>
+
+                <!-- Route Preference -->
+                <div class="form-section">
+                    <label asp-for="RouteType" class="section-label">Route Preference</label>
+                    <select asp-for="RouteType" class="form-select">
+                        <option value="">Select preference...</option>
+                        <option>Lower pollution</option>
+                        <option>Balanced travel</option>
+                        <option>Fastest available</option>
+                    </select>
+                    <span asp-validation-for="RouteType" class="text-danger"></span>
+                </div>
+
+                <!-- Submit Button -->
+                <button class="primary-action w-100 mt-3" type="submit">Check route options <span>→</span></button>
+            </form>
+
+            <!-- Selected Station Information -->
+            <div class="station-info-panel" id="stationInfoPanel" style="display: none;">
+                <div class="info-section">
+                    <h3 class="info-title">Station Details</h3>
+                    <div class="info-item">
+                        <span class="info-label">Station:</span>
+                        <span class="info-value" id="selectedStationName">—</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Location:</span>
+                        <span class="info-value" id="selectedStationLocation">—</span>
+                    </div>
+                </div>
+
+                <!-- AQI Information -->
+                <div class="aqi-info-section">
+                    <h4 class="info-label">Air Quality Index (AQI)</h4>
+                    <div class="aqi-card">
+                        <div class="aqi-value" id="aqiValue">—</div>
+                        <div class="aqi-category" id="aqiCategory">Unavailable</div>
+                    </div>
+                </div>
+
+                <!-- Pollutants Information -->
+                <div class="pollutants-section">
+                    <h4 class="info-label">Pollutants (μg/m³)</h4>
+                    <div class="pollutants-grid">
+                        <div class="pollutant-item">
+                            <span class="pollutant-name">PM2.5</span>
+                            <span class="pollutant-value" id="pm25">N/A</span>
+                        </div>
+                        <div class="pollutant-item">
+                            <span class="pollutant-name">PM10</span>
+                            <span class="pollutant-value" id="pm10">N/A</span>
+                        </div>
+                        <div class="pollutant-item">
+                            <span class="pollutant-name">NO₂</span>
+                            <span class="pollutant-value" id="no2">N/A</span>
+                        </div>
+                        <div class="pollutant-item">
+                            <span class="pollutant-name">SO₂</span>
+                            <span class="pollutant-value" id="so2">N/A</span>
+                        </div>
+                        <div class="pollutant-item">
+                            <span class="pollutant-name">CO</span>
+                            <span class="pollutant-value" id="co">N/A</span>
+                        </div>
+                        <div class="pollutant-item">
+                            <span class="pollutant-name">O₃</span>
+                            <span class="pollutant-value" id="o3">N/A</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Route Legend -->
+            <div class="route-legend mt-4">
+                <h4 class="legend-title">Map Legend</h4>
+                <div class="legend-items">
+                    <div><i class="legend-dot green"></i> Good (0-50)</div>
+                    <div><i class="legend-dot yellow"></i> Satisfactory (51-100)</div>
+                    <div><i class="legend-dot orange"></i> Poor (101-200)</div>
+                    <div><i class="legend-dot red"></i> Very Poor (201-300)</div>
+                    <div><i class="legend-dot purple"></i> Severe (300+)</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Right Map Section -->
+    <main class="route-main-map">
+        <div id="routeMap" class="route-leaflet-map" aria-label="Interactive route map"></div>
+    </main>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIINfQ3pV0xM1P8g9YxJ6E4V5k6Kx1w2Z3M=" crossorigin="anonymous" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-WBkoXOwTeyKclOHuWtc+mi5G+8nrkHoIsQ/4fEjAjA=" crossorigin="anonymous"></script>
+    <script src="~/js/route-map.js"></script>
+    <script>
+        // Initialize map when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(function() {
+                initializeRouteMap();
+                // Trigger map resize after initialization
+                if (typeof routeMap !== 'undefined' && routeMap) {
+                    routeMap.invalidateSize();
+                }
+            }, 500);
+        });
+
+        // Allow form submission with dropdown selections
+        const form = document.querySelector('form[asp-action="Plan"]');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                const sourceStationSelect = document.querySelector('select[asp-for="SourceStationId"]');
+                const destStationSelect = document.querySelector('select[asp-for="DestinationStationId"]');
+                const sourceLocationInput = document.querySelector('input[asp-for="SourceLocation"]');
+                const destLocationInput = document.querySelector('input[asp-for="DestinationLocation"]');
+
+                // If stations are selected from dropdown, populate the text fields
+                if (sourceStationSelect && sourceStationSelect.value) {
+                    const selectedOption = sourceStationSelect.options[sourceStationSelect.selectedIndex];
+                    const stationName = selectedOption.dataset.name || selectedOption.textContent.split(' —')[0].trim();
+                    if (sourceLocationInput) sourceLocationInput.value = stationName;
+                }
+
+                if (destStationSelect && destStationSelect.value) {
+                    const selectedOption = destStationSelect.options[destStationSelect.selectedIndex];
+                    const stationName = selectedOption.dataset.name || selectedOption.textContent.split(' —')[0].trim();
+                    if (destLocationInput) destLocationInput.value = stationName;
+                }
+            });
+        }
+
+        // Handle window resize to maintain map size
+        let resizeTimeout;
+        window.addEventListener('resize', function() {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(function() {
+                if (typeof routeMap !== 'undefined' && routeMap) {
+                    routeMap.invalidateSize();
+                }
+            }, 250);
+        });
+    </script>
+}
